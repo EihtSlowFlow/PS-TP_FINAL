@@ -1350,7 +1350,8 @@ select.form-control {
     .form-grid-two,
     .role-cards-grid,
     .form-layout.has-sidebar {
-        grid-template-columns: 1fr;
+        /* minmax(0, …) lets a wide table scroll inside its card instead of widening the page. */
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -1844,7 +1845,9 @@ select.form-control {
 .badge-rental-request-approved::before,
 .badge-rental-request-rejected::before,
 .badge-rental-request-cancelled::before,
-.badge-contract-finished::before {
+.badge-contract-finished::before,
+.badge-settlement-pending_transfer::before,
+.badge-settlement-transferred::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1865,7 +1868,8 @@ select.form-control {
 .badge-installment-paid::before,
 .badge-approval-approved::before,
 .badge-rental-request-approved::before,
-.badge-payment-approved::before {
+.badge-payment-approved::before,
+.badge-settlement-transferred::before {
     content: "\2713";
     content: "\2713" / "";
 }
@@ -1875,7 +1879,8 @@ select.form-control {
 .badge-installment-pending::before,
 .badge-approval-pending::before,
 .badge-rental-request-pending::before,
-.badge-payment-pending_validation::before {
+.badge-payment-pending_validation::before,
+.badge-settlement-pending_transfer::before {
     content: "!";
     content: "!" / "";
 }
@@ -1920,6 +1925,17 @@ select.form-control {
 .badge-payment-rejected {
     background: var(--danger-soft);
     color: var(--danger-text);
+}
+
+/* Owner settlements (HU-19, HU-20) */
+.badge-settlement-pending_transfer {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+}
+
+.badge-settlement-transferred {
+    background: var(--success-soft);
+    color: var(--success-text);
 }
 
 /* Review of the properties published by owners (HU-32, HU-33) */

@@ -321,13 +321,14 @@ final class SettlementGenerationTest extends CIUnitTestCase
         [, $adminSession]    = $this->createUserSession('admin');
         [, $employeeSession] = $this->createUserSession('employee');
 
+        // The menu entry leads to the settlements listing (HU-20), which links to this screen.
         $admin = $this->withSession($adminSession)->get('admin/dashboard');
-        $admin->assertSee(site_url(self::URL));
+        $admin->assertSee('href="' . site_url('admin/liquidaciones') . '"');
 
         $_SESSION = [];
         $employee = $this->withSession($employeeSession)->get('admin/dashboard');
         $employee->assertStatus(200);
-        $employee->assertDontSee(site_url(self::URL));
+        $employee->assertDontSee(site_url('admin/liquidaciones'));
     }
 
     /**

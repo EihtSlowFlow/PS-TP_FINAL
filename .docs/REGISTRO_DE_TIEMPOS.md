@@ -47,7 +47,8 @@
 | [#47](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/47) | HU-22 | Notificaciones de pagos y validaciones | EihtSlowFlow (con Antigravity) | 5 | 27/11 15:41 | 27/11 15:52 | **11 min** | 11 min | Medido (sin pausas de más de 10 min) |
 | [#48](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/48) | HU-23 | Alertas de vencimiento de cuotas | EihtSlowFlow (con Antigravity) | 3 | 27/11 16:21 | 27/11 16:29 | **8 min** | 8 min | Medido (sin pausas de más de 10 min) |
 | [#49](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/49) | HU-24 | Alertas de vencimiento de contratos | EihtSlowFlow (con Antigravity) | 3 | 27/11 17:33 | 27/11 17:56 | **9 min** | 23 min | Medido (pausa de 14 min entre 17:37 y 17:51 descontada) |
-| **Total registrado** | | | | **118** | | | **18 h 29 min** | **21 h 44 min** | |
+| [#45](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/45) | HU-20 | Registro de transferencia a propietarios | LauPerisse (con Claude Code) | 3 | 30/11 09:58 | 30/11 11:25 | **1 h 27 min** | 1 h 27 min | Medido (sin pausas de más de 10 min; incluye la suite completa, 1 h 09 min en un solo proceso) |
+| **Total registrado** | | | | **121** | | | **19 h 56 min** | **23 h 11 min** | |
 
 Sin registro de tiempo (los hizo otro integrante; que cada responsable complete su fila con el método de la [sección 3](#3-cómo-registrar-el-tiempo-de-cada-issue-de-ahora-en-adelante)):
 

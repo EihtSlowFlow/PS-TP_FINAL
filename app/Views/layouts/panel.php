@@ -109,7 +109,7 @@ $recentNotifications     = is_array($recentNotifications ?? null) ? $recentNotif
                     </a>
                     <?php if ($userRole === 'admin'): ?>
                         <?php /* HU-19: settlements move money, so only the administrator sees them. */ ?>
-                        <a href="<?= esc(site_url('admin/liquidaciones/generar')) ?>" class="sidebar-link<?= $activeMenu === 'liquidaciones' ? ' is-active' : '' ?>">
+                        <a href="<?= esc(site_url('admin/liquidaciones')) ?>" class="sidebar-link<?= $activeMenu === 'liquidaciones' ? ' is-active' : '' ?>">
                             <span>Liquidaciones</span>
                         </a>
                     <?php endif; ?>
