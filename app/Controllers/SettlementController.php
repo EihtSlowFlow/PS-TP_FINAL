@@ -7,9 +7,10 @@ use App\Models\SettlementModel;
 use CodeIgniter\HTTP\RedirectResponse;
 
 /**
- * Settlements paid to the owners, for the administrator only (HU-19): the screen "Generar liquidaciones" (ADM-13)
- * lists the installments already collected and not settled yet, with the commission and the net that each one would
- * produce, and generates the settlements of the chosen ones.
+ * Settlements paid to the owners, for the administrator only (HU-19, HU-20): the screen "Generar liquidaciones"
+ * (ADM-13) lists the installments already collected and not settled yet, with the commission and the net that each
+ * one would produce, and generates the settlements of the chosen ones; the listing (ADM-14a) and the detail (ADM-14b)
+ * show the settlements and record the bank transfer of each one to its owner.
  *
  * The employee does not get this screen: the analysis (section 3) leaves open which administrator functions the
  * employee may use, and settlements move money, so they stay with the administrator until that is decided.
@@ -31,6 +32,122 @@ class SettlementController extends BaseController
 
     /** Most installments accepted in one request; far above any real month of the agency. */
     private const MAX_SELECTION = 500;
+
+    public const SETTLEMENT_NOT_FOUND_MESSAGE  = 'La liquidación solicitada no existe.';
+    public const ALREADY_TRANSFERRED_MESSAGE   = 'La liquidación ya está «Transferida»: no se puede registrar otra transferencia ni modificarla.';
+    public const INVALID_TRANSFER_MESSAGE      = 'Revisá los datos de la transferencia: no se registró.';
+    public const TRANSFER_SAVE_ERROR_MESSAGE   = 'No pudimos registrar la transferencia por un error interno. La liquidación sigue «Pendiente de transferencia». Intentá nuevamente.';
+    public const INVALID_QUERY_MESSAGE         = 'Ingresá un término de búsqueda válido, de hasta 100 caracteres.';
+    public const INVALID_STATUS_FILTER_MESSAGE = 'Seleccioná un estado válido.';
+    public const INVALID_PERIOD_FILTER_MESSAGE = 'Seleccioná un período válido.';
+
+    /** Settlements shown per page in the listing. */
+    public const SETTLEMENTS_PER_PAGE = 20;
+
+    /**
+     * Renders the screen ADM-14a "Liquidaciones" (HU-20): every settlement with its owner, property, amounts and
+     * status, filtered by owner or property, status and period, with the totals and the balance still pending transfer.
+     */
+    public function index(): string
+    {
+        $model = model(SettlementModel::class);
+
+        [$filters, $filterErrors, $page] = $this->listingFilters();
+
+        $pagination  = $model->paginateForListing(self::SETTLEMENTS_PER_PAGE, $page, $filters);
+        $summary     = $model->summarizeListing($filters);
+        $pending     = $summary[SettlementModel::STATUS_PENDING_TRANSFER];
+        $transferred = $summary[SettlementModel::STATUS_TRANSFERRED];
+
+        $periods = $model->periodsWithSettlements();
+
+        if (isset($filters['period']) && ! in_array($filters['period'], $periods, true)) {
+            $periods[] = $filters['period'];
+            rsort($periods);
+        }
+
+        return view('admin/settlements/index', array_merge($this->panelContext(
+            pageTitle: 'Liquidaciones',
+            breadcrumb: 'Liquidaciones',
+            activeMenu: 'liquidaciones'
+        ), [
+            'settlements'  => $pagination['items'],
+            'pagination'   => $pagination,
+            'filters'      => [
+                'q'      => $filters['q'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'period' => isset($filters['period']) ? substr($filters['period'], 0, 7) : '',
+            ],
+            'filterErrors' => $filterErrors,
+            'periods'      => $periods,
+            'pending'      => $pending,
+            'transferred'  => $transferred,
+            'totals'       => [
+                'count'      => $pending['count'] + $transferred['count'],
+                'gross'      => self::sum([$pending['gross'], $transferred['gross']]),
+                'commission' => self::sum([$pending['commission'], $transferred['commission']]),
+                'net'        => self::sum([$pending['net'], $transferred['net']]),
+            ],
+        ]));
+    }
+
+    /**
+     * Renders the screen ADM-14b: the breakdown of one settlement, its contract and parties, the installments it
+     * covers and, while it is "pending transfer", the form to record the transfer (HU-20). A transferred settlement
+     * shows the transfer data instead, read only.
+     */
+    public function show(int|string $settlementId): RedirectResponse|string
+    {
+        $model      = model(SettlementModel::class);
+        $settlement = $model->findDetail((int) $settlementId);
+
+        if ($settlement === null) {
+            return redirect()->to(site_url('admin/liquidaciones'))->with('error', self::SETTLEMENT_NOT_FOUND_MESSAGE);
+        }
+
+        $errors = session()->getFlashdata('errors');
+
+        return view('admin/settlements/show', array_merge($this->panelContext(
+            pageTitle: 'Liquidación #' . (int) $settlement['id'],
+            breadcrumb: 'Liquidaciones / Liquidación #' . (int) $settlement['id'],
+            activeMenu: 'liquidaciones'
+        ), [
+            'settlement'   => $settlement,
+            'installments' => $model->findSettledInstallments((int) $settlement['id']),
+            'today'        => InstallmentModel::today(),
+            'errors'       => is_array($errors) ? $errors : [],
+        ]));
+    }
+
+    /**
+     * Records the bank transfer of a settlement (HU-20 Scenarios 1 to 3). Every check is made by the model on the
+     * locked row, so a stale page, a double click or a hand-made request cannot transfer a settlement twice nor
+     * modify one already transferred.
+     */
+    public function transfer(int|string $settlementId): RedirectResponse
+    {
+        $id   = (int) $settlementId;
+        $back = site_url('admin/liquidaciones/' . $id);
+
+        $date      = $this->request->getPost('transferred_at');
+        $operation = $this->request->getPost('operation_number');
+
+        $result = model(SettlementModel::class)->registerTransfer($id, [
+            'transferred_at'   => is_string($date) ? $date : '',
+            'operation_number' => is_string($operation) ? $operation : '',
+        ], InstallmentModel::today());
+
+        return match ($result['error']) {
+            null => redirect()->to($back)->with('success', 'Transferencia registrada: la liquidación pasó a «Transferida» y dejó de contarse en el saldo pendiente.'),
+            SettlementModel::ERROR_NOT_FOUND => redirect()->to(site_url('admin/liquidaciones'))->with('error', self::SETTLEMENT_NOT_FOUND_MESSAGE),
+            SettlementModel::ERROR_ALREADY_TRANSFERRED => redirect()->to($back)->with('error', self::ALREADY_TRANSFERRED_MESSAGE),
+            SettlementModel::ERROR_INVALID_TRANSFER => redirect()->to($back)
+                ->withInput()
+                ->with('error', self::INVALID_TRANSFER_MESSAGE)
+                ->with('errors', $result['errors']),
+            default => redirect()->to($back)->withInput()->with('error', self::TRANSFER_SAVE_ERROR_MESSAGE),
+        };
+    }
 
     /**
      * Renders the screen ADM-13: the installments ready to be settled, optionally only those of one owner, with the
@@ -164,6 +281,56 @@ class SettlementController extends BaseController
                 : sprintf(self::ALREADY_SETTLED_MESSAGE, $description),
             default => self::SAVE_ERROR_MESSAGE,
         };
+    }
+
+    /**
+     * Reads and validates the listing filters: the search term, the status and the period ("YYYY-MM"), plus the page.
+     *
+     * @return array{0: array{q?: string, status?: string, period?: string}, 1: array<string, string>, 2: int}
+     */
+    private function listingFilters(): array
+    {
+        $filters = [];
+        $errors  = [];
+
+        $query = $this->request->getGet('q');
+
+        if ($query !== null && $query !== '') {
+            $query = is_string($query) ? trim($query) : null;
+
+            if ($query === null || mb_strlen($query) > 100) {
+                $errors['q'] = self::INVALID_QUERY_MESSAGE;
+            } elseif ($query !== '') {
+                $filters['q'] = $query;
+            }
+        }
+
+        $status = $this->request->getGet('status');
+
+        if ($status !== null && $status !== '') {
+            if (is_string($status) && array_key_exists($status, SettlementModel::STATUS_LABELS)) {
+                $filters['status'] = $status;
+            } else {
+                $errors['status'] = self::INVALID_STATUS_FILTER_MESSAGE;
+            }
+        }
+
+        $period = $this->request->getGet('period');
+
+        if ($period !== null && $period !== '') {
+            if (is_string($period) && preg_match('/^([0-9]{4})-(0[1-9]|1[0-2])$/', $period, $parts) === 1
+                && InstallmentModel::buildPeriod($parts[1], $parts[2]) !== null
+            ) {
+                $filters['period'] = InstallmentModel::buildPeriod($parts[1], $parts[2]);
+            } else {
+                $errors['period'] = self::INVALID_PERIOD_FILTER_MESSAGE;
+            }
+        }
+
+        $page = $this->request->getGet('page');
+        $page = is_scalar($page) && ctype_digit((string) $page) ? max(1, (int) $page) : 1;
+
+        return [$filters, $errors, $page];
     }
 
     /**

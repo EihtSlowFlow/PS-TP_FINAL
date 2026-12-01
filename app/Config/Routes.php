@@ -90,6 +90,10 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function (R
     // move money and the employee's permissions are still to be defined (analysis, section 3).
     $routes->get('liquidaciones/generar', 'SettlementController::generate');
     $routes->post('liquidaciones/generar', 'SettlementController::store');
+    // Settlements listing and detail, and the bank transfer to the owner that closes each one (HU-20).
+    $routes->get('liquidaciones', 'SettlementController::index');
+    $routes->get('liquidaciones/(:num)', 'SettlementController::show/$1');
+    $routes->post('liquidaciones/(:num)/transferencia', 'SettlementController::transfer/$1');
 });
 
 // Owner portal routes (HU-01, HU-32)

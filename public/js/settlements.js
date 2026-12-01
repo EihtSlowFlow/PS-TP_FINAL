@@ -78,3 +78,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     refresh();
 });
+
+/**
+ * "Registrar transferencia" (HU-20): asks for confirmation before closing the settlement, since a transferred
+ * settlement cannot be modified, and disables the button once sent so a double click does not post twice. The server
+ * rejects a second transfer anyway.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('settlement-transfer-form');
+
+    if (!form) {
+        return;
+    }
+
+    const button = document.getElementById('btn-confirm-transfer');
+
+    form.addEventListener('submit', (event) => {
+        const message = '¿Registrar la transferencia de ' + (form.dataset.net || 'la liquidación')
+            + ' a ' + (form.dataset.owner || 'el propietario')
+            + '? La liquidación pasará a «Transferida» y no se podrá modificar.';
+
+        if (!window.confirm(message)) {
+            event.preventDefault();
+            return;
+        }
+
+        if (button) {
+            button.disabled = true;
+        }
+    });
+});

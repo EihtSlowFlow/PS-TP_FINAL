@@ -46,6 +46,7 @@ $this->extend('layouts/panel');
                     </div>
                     <p class="panel-subtitle">Cuotas cobradas pendientes de liquidar a sus propietarios. Cada liquidación descuenta la comisión pactada en el contrato.</p>
                 </div>
+                <a href="<?= esc(site_url('admin/liquidaciones')) ?>" class="btn btn-secondary" id="btn-settlements-list">Ver liquidaciones</a>
             </div>
 
             <div class="panel-flash panel-flash-info" role="note" id="settlement-rules-notice">
@@ -81,7 +82,9 @@ $this->extend('layouts/panel');
                             <tbody>
                                 <?php foreach ($generated as $settlement): ?>
                                     <tr data-settlement-id="<?= esc((string) $settlement['id']) ?>">
-                                        <td class="mono-cell nowrap-cell">#<?= esc((string) $settlement['id']) ?></td>
+                                        <td class="mono-cell nowrap-cell">
+                                            <a href="<?= esc(site_url('admin/liquidaciones/' . (int) $settlement['id'])) ?>">#<?= esc((string) $settlement['id']) ?></a>
+                                        </td>
                                         <td>
                                             <div class="cell-meta">
                                                 <span class="cell-title"><?= esc(trim($settlement['owner_last_name'] . ', ' . $settlement['owner_first_name'])) ?></span>
@@ -99,7 +102,7 @@ $this->extend('layouts/panel');
                                         <td class="mono-cell nowrap-cell text-right"><?= esc($formatPercentage($settlement['commission_percentage'])) ?></td>
                                         <td class="mono-cell nowrap-cell text-right"><?= esc($formatMoney($settlement['commission_amount'])) ?></td>
                                         <td class="mono-cell nowrap-cell text-right"><strong><?= esc($formatMoney($settlement['net_amount'])) ?></strong></td>
-                                        <td><span class="badge-pill badge-installment-pending"><?= esc(SettlementModel::labelForStatus((string) $settlement['status'])) ?></span></td>
+                                        <td><span class="badge-pill badge-settlement-<?= esc((string) $settlement['status']) ?>"><?= esc(SettlementModel::labelForStatus((string) $settlement['status'])) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>

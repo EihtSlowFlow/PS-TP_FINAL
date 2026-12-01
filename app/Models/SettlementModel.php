@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
+use DateTimeImmutable;
 use RuntimeException;
 use Throwable;
 
@@ -21,6 +24,9 @@ use Throwable;
  *
  * The percentage is the one in the contract when the settlement is generated, and it is stored on the settlement, so
  * changing the contract later does not alter past settlements.
+ *
+ * A settlement is born "pending transfer". When the administrator records the bank transfer to the owner (HU-20) it
+ * becomes "transferred", with the transfer date and the operation number, and it is never modified again.
  */
 class SettlementModel extends Model
 {
@@ -51,6 +57,15 @@ class SettlementModel extends Model
 
     /** The settlements could not be stored; nothing was persisted. */
     public const ERROR_PERSISTENCE = 'persistence';
+
+    /** The transfer date or the operation number is missing or invalid (HU-20 Scenario 2). */
+    public const ERROR_INVALID_TRANSFER = 'invalid_transfer';
+
+    /** The settlement is already "transferred": it cannot be transferred again nor modified (HU-20 Scenario 3). */
+    public const ERROR_ALREADY_TRANSFERRED = 'already_transferred';
+
+    /** Longest operation number accepted: the size of the `operation_number` column. */
+    public const OPERATION_NUMBER_MAX_LENGTH = 100;
 
     /** MySQL error number of a duplicate key: another operator settled the same installment at the same time. */
     private const MYSQL_DUPLICATE_KEY = 1062;
@@ -378,6 +393,316 @@ class SettlementModel extends Model
     }
 
     /**
+     * Finds one settlement with everything its detail screen shows (HU-20): the owner and their contact data, the
+     * contract, the property and the tenant. Returns null when it does not exist.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findDetail(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $row = $this->builder()
+            ->select(
+                'settlements.*, '
+                . 'owner.first_name AS owner_first_name, owner.last_name AS owner_last_name, '
+                . 'owner.document_number AS owner_document_number, owner.email AS owner_email, '
+                . 'owner.phone AS owner_phone, owner.deleted_at AS owner_deleted_at, '
+                . 'contracts.status AS contract_status, contracts.start_date AS contract_start_date, '
+                . 'contracts.end_date AS contract_end_date, '
+                . 'properties.address AS property_address, properties.city AS property_city, '
+                . 'properties.type AS property_type, properties.rooms AS property_rooms, '
+                . 'tenant.first_name AS tenant_first_name, tenant.last_name AS tenant_last_name, '
+                . 'tenant.document_number AS tenant_document_number'
+            )
+            ->join('users AS owner', 'owner.id = settlements.owner_id')
+            ->join('contracts', 'contracts.id = settlements.contract_id')
+            ->join('properties', 'properties.id = contracts.property_id')
+            ->join('users AS tenant', 'tenant.id = contracts.tenant_id')
+            ->where('settlements.id', $id)
+            ->get()
+            ->getRowArray();
+
+        return $row ?? null;
+    }
+
+    /**
+     * Lists the installments a settlement covers, with what was collected for each one (the sum of its approved
+     * payments) and the date of the last of those payments.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findSettledInstallments(int $settlementId): array
+    {
+        $db = $this->db;
+
+        return $db->query(
+            'SELECT i.id, i.number, i.period, i.due_date, i.base_amount, i.late_fee, i.status, '
+            . 'COALESCE(ap.collected_amount, 0) AS collected_amount, ap.last_paid_on '
+            . 'FROM ' . $db->prefixTable('settlement_installments') . ' si '
+            . 'INNER JOIN ' . $db->prefixTable('installments') . ' i ON i.id = si.installment_id '
+            . 'LEFT JOIN (SELECT installment_id, SUM(amount) AS collected_amount, MAX(paid_on) AS last_paid_on '
+            . '    FROM ' . $db->prefixTable('payments') . ' WHERE status = ? GROUP BY installment_id) ap '
+            . '    ON ap.installment_id = i.id '
+            . 'WHERE si.settlement_id = ? '
+            . 'ORDER BY i.period, i.id',
+            [PaymentModel::STATUS_APPROVED, $settlementId]
+        )->getResultArray();
+    }
+
+    /**
+     * Lists the settlements one page at a time, newest period first, with the owner and the property (screen
+     * ADM-14a, HU-20).
+     *
+     * @param array{q?: string, status?: string, period?: string} $filters
+     *
+     * @return array{items: list<array<string, mixed>>, total: int, perPage: int, currentPage: int, totalPages: int, from: int, to: int}
+     */
+    public function paginateForListing(int $perPage = 20, int $page = 1, array $filters = []): array
+    {
+        $perPage     = max(1, min(100, $perPage));
+        $total       = (int) $this->listingBuilder($filters)->countAllResults();
+        $totalPages  = max(1, (int) ceil($total / $perPage));
+        $currentPage = min(max(1, $page), $totalPages);
+        $offset      = ($currentPage - 1) * $perPage;
+
+        $items = $this->listingBuilder($filters)
+            ->select(
+                'settlements.*, '
+                . 'owner.first_name AS owner_first_name, owner.last_name AS owner_last_name, '
+                . 'owner.document_number AS owner_document_number, '
+                . 'properties.address AS property_address, properties.city AS property_city, '
+                . 'properties.type AS property_type, properties.rooms AS property_rooms'
+            )
+            ->orderBy('settlements.period', 'DESC')
+            ->orderBy('owner.last_name', 'ASC')
+            ->orderBy('owner.first_name', 'ASC')
+            ->orderBy('settlements.id', 'DESC')
+            ->limit($perPage, $offset)
+            ->get()
+            ->getResultArray();
+
+        return [
+            'items'       => $items,
+            'total'       => $total,
+            'perPage'     => $perPage,
+            'currentPage' => $currentPage,
+            'totalPages'  => $totalPages,
+            'from'        => $total > 0 ? $offset + 1 : 0,
+            'to'          => $total > 0 ? min($total, $offset + count($items)) : 0,
+        ];
+    }
+
+    /**
+     * Adds up the settlements that match the same filters as {@see paginateForListing()} (all pages), by status: how
+     * many there are and the sum of their gross, commission and net amounts, as strings with two decimals.
+     *
+     * @param array{q?: string, status?: string, period?: string} $filters
+     *
+     * @return array<string, array{count: int, gross: string, commission: string, net: string}> Every status is present
+     */
+    public function summarizeListing(array $filters = []): array
+    {
+        $summary = [];
+
+        foreach (array_keys(self::STATUS_LABELS) as $status) {
+            $summary[$status] = ['count' => 0, 'gross' => '0.00', 'commission' => '0.00', 'net' => '0.00'];
+        }
+
+        $rows = $this->listingBuilder($filters)
+            ->select(
+                'settlements.status, COUNT(*) AS settlements_count, SUM(settlements.gross_amount) AS gross_total, '
+                . 'SUM(settlements.commission_amount) AS commission_total, SUM(settlements.net_amount) AS net_total',
+                false
+            )
+            ->groupBy('settlements.status')
+            ->get()
+            ->getResultArray();
+
+        foreach ($rows as $row) {
+            $summary[(string) $row['status']] = [
+                'count'      => (int) $row['settlements_count'],
+                'gross'      => self::fromCents(self::toCents((string) ($row['gross_total'] ?? '0'))),
+                'commission' => self::fromCents(self::toCents((string) ($row['commission_total'] ?? '0'))),
+                'net'        => self::fromCents(self::toCents((string) ($row['net_total'] ?? '0'))),
+            ];
+        }
+
+        return $summary;
+    }
+
+    /**
+     * The balance still owed to the owners: how many settlements are "pending transfer" and the sum of their net
+     * amounts (HU-20 Scenario 1). Once a settlement is transferred it no longer counts. Optionally only one owner's.
+     *
+     * @return array{count: int, amount: string}
+     */
+    public function pendingBalance(?int $ownerId = null): array
+    {
+        $builder = $this->builder()
+            ->select('COUNT(*) AS settlements_count, SUM(net_amount) AS net_total', false)
+            ->where('status', self::STATUS_PENDING_TRANSFER);
+
+        if ($ownerId !== null) {
+            $builder->where('owner_id', $ownerId);
+        }
+
+        $row = $builder->get()->getRowArray() ?? [];
+
+        return [
+            'count'  => (int) ($row['settlements_count'] ?? 0),
+            'amount' => self::fromCents(self::toCents((string) ($row['net_total'] ?? '0'))),
+        ];
+    }
+
+    /**
+     * The periods ("YYYY-MM-01") that have at least one settlement, newest first, for the period filter.
+     *
+     * @return list<string>
+     */
+    public function periodsWithSettlements(): array
+    {
+        return array_map(
+            'strval',
+            array_column(
+                $this->builder()->select('period')->distinct()->orderBy('period', 'DESC')->get()->getResultArray(),
+                'period'
+            )
+        );
+    }
+
+    /**
+     * Checks the transfer data typed by the administrator (HU-20 Scenario 2 and business rules): the date is
+     * mandatory, a real calendar date, not in the future and not before the settlement was generated; the operation
+     * number is mandatory, at most {@see OPERATION_NUMBER_MAX_LENGTH} characters and without control characters.
+     *
+     * @param array{transferred_at: string, operation_number: string} $input Already trimmed
+     * @param string      $today       Today's date ("YYYY-MM-DD")
+     * @param string|null $generatedOn Date the settlement was generated ("YYYY-MM-DD"), or null when unknown
+     *
+     * @return array<string, string> Error message per field; empty when the data is valid
+     */
+    public static function validateTransfer(array $input, string $today, ?string $generatedOn = null): array
+    {
+        $errors = [];
+        $date   = $input['transferred_at'];
+
+        if ($date === '') {
+            $errors['transferred_at'] = 'Ingresá la fecha de la transferencia.';
+        } else {
+            $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+            if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
+                $errors['transferred_at'] = 'La fecha de la transferencia no es válida.';
+            } elseif ($date > $today) {
+                $errors['transferred_at'] = 'La fecha de la transferencia no puede ser futura.';
+            } elseif ($generatedOn !== null && $date < $generatedOn) {
+                $errors['transferred_at'] = sprintf(
+                    'La fecha de la transferencia no puede ser anterior a la generación de la liquidación (%s).',
+                    date('d/m/Y', (int) strtotime($generatedOn))
+                );
+            }
+        }
+
+        $operation = $input['operation_number'];
+
+        if ($operation === '') {
+            $errors['operation_number'] = 'Ingresá el número de operación de la transferencia.';
+        } elseif (preg_match('//u', $operation) !== 1 || preg_match('/[\x00-\x1F\x7F]/', $operation) === 1) {
+            $errors['operation_number'] = 'El número de operación tiene caracteres no válidos.';
+        } elseif (mb_strlen($operation) > self::OPERATION_NUMBER_MAX_LENGTH) {
+            $errors['operation_number'] = sprintf(
+                'El número de operación no puede superar los %d caracteres.',
+                self::OPERATION_NUMBER_MAX_LENGTH
+            );
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Records the bank transfer of a settlement to its owner (HU-20 Scenarios 1 to 3): the settlement goes from
+     * "pending transfer" to "transferred" with the transfer date and the operation number, and its net stops counting
+     * in the pending balance.
+     *
+     * The settlement is locked first and every check is made on the locked row, so two administrators cannot transfer
+     * the same settlement twice: the second one finds it already "transferred" and is rejected. A transferred
+     * settlement is never modified again.
+     *
+     * @param array{transferred_at: string, operation_number: string} $input
+     * @param string $today Today's date ("YYYY-MM-DD")
+     *
+     * @return array{error: string|null, errors: array<string, string>}
+     */
+    public function registerTransfer(int $settlementId, array $input, string $today): array
+    {
+        $input = [
+            'transferred_at'   => trim($input['transferred_at']),
+            'operation_number' => trim($input['operation_number']),
+        ];
+
+        $db = $this->db;
+        $db->transBegin();
+
+        try {
+            $settlement = $db->query(
+                'SELECT id, status, created_at FROM ' . $db->prefixTable('settlements') . ' WHERE id = ? FOR UPDATE',
+                [$settlementId]
+            )->getRowArray();
+
+            if ($settlement === null) {
+                return $this->rollBackTransferWith(self::ERROR_NOT_FOUND);
+            }
+
+            // Scenario 3 first: a transferred settlement is rejected whatever data comes with the request.
+            if ((string) $settlement['status'] !== self::STATUS_PENDING_TRANSFER) {
+                return $this->rollBackTransferWith(self::ERROR_ALREADY_TRANSFERRED);
+            }
+
+            $generatedOn = empty($settlement['created_at']) ? null : substr((string) $settlement['created_at'], 0, 10);
+            $errors      = self::validateTransfer($input, $today, $generatedOn);
+
+            if ($errors !== []) {
+                return $this->rollBackTransferWith(self::ERROR_INVALID_TRANSFER, $errors);
+            }
+
+            $db->query(
+                'UPDATE ' . $db->prefixTable('settlements') . ' '
+                . 'SET status = ?, transferred_at = ?, operation_number = ?, updated_at = ? '
+                . 'WHERE id = ? AND status = ?',
+                [
+                    self::STATUS_TRANSFERRED,
+                    $input['transferred_at'],
+                    $input['operation_number'],
+                    Time::now()->format('Y-m-d H:i:s'),
+                    $settlementId,
+                    self::STATUS_PENDING_TRANSFER,
+                ]
+            );
+
+            if ($db->affectedRows() !== 1) {
+                throw new RuntimeException('The settlement was not updated.');
+            }
+
+            $db->transCommit();
+
+            return ['error' => null, 'errors' => []];
+        } catch (Throwable $e) {
+            $db->transRollback();
+            $db->resetTransStatus();
+
+            log_message('error', 'Failed to register the transfer of settlement {id}: {message}', [
+                'id'      => $settlementId,
+                'message' => $e->getMessage(),
+            ]);
+
+            return ['error' => self::ERROR_PERSISTENCE, 'errors' => []];
+        }
+    }
+
+    /**
      * Converts a decimal amount with up to two decimals ("500000", "8.5", "12.34") to whole cents without going
      * through floating point.
      */
@@ -436,6 +761,59 @@ class SettlementModel extends Model
             'commission_total' => '0.00',
             'net_total'        => '0.00',
         ];
+    }
+
+    /**
+     * Rolls the open transaction back and reports why the transfer was not recorded.
+     *
+     * @param array<string, string> $errors
+     *
+     * @return array{error: string, errors: array<string, string>}
+     */
+    private function rollBackTransferWith(string $error, array $errors = []): array
+    {
+        $this->db->transRollback();
+        $this->db->resetTransStatus();
+
+        return ['error' => $error, 'errors' => $errors];
+    }
+
+    /**
+     * The settlements with their owner and property, limited by the listing filters: owner name, DNI or property
+     * address (`q`), status and period.
+     *
+     * @param array{q?: string, status?: string, period?: string} $filters
+     */
+    private function listingBuilder(array $filters): BaseBuilder
+    {
+        $builder = $this->builder()
+            ->join('users AS owner', 'owner.id = settlements.owner_id')
+            ->join('contracts', 'contracts.id = settlements.contract_id')
+            ->join('properties', 'properties.id = contracts.property_id');
+
+        if (isset($filters['status']) && array_key_exists($filters['status'], self::STATUS_LABELS)) {
+            $builder->where('settlements.status', $filters['status']);
+        }
+
+        if (isset($filters['period']) && $filters['period'] !== '') {
+            $builder->where('settlements.period', $filters['period']);
+        }
+
+        if (isset($filters['q']) && $filters['q'] !== '') {
+            // `%` and `_` typed by the user are searched literally, not as LIKE wildcards (the query builder appends
+            // the matching ESCAPE clause).
+            $escape = $this->db->likeEscapeChar;
+            $term   = str_replace([$escape, '%', '_'], [$escape . $escape, $escape . '%', $escape . '_'], $filters['q']);
+
+            $builder->groupStart()
+                ->like('owner.first_name', $term, 'both', true)
+                ->orLike('owner.last_name', $term, 'both', true)
+                ->orLike('owner.document_number', $term, 'both', true)
+                ->orLike('properties.address', $term, 'both', true)
+                ->groupEnd();
+        }
+
+        return $builder;
     }
 
     private function isDuplicateKey(Throwable $e): bool
