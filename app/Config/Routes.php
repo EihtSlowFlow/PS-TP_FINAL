@@ -32,6 +32,7 @@ $routes->group('auth', static function (RouteCollection $routes): void {
 
 // Administration & Employee operational routes (HU-01 / R-7)
 $routes->group('admin', ['filter' => ['auth', 'role:admin,employee']], static function (RouteCollection $routes): void {
+    // Executive dashboard (HU-25), available to both administration roles.
     $routes->get('dashboard', 'DashboardController::adminDashboard');
 
     // Property management: listing, creation, edition and logical deactivation (HU-07, HU-08, HU-09)

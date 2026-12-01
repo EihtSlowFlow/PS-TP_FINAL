@@ -307,7 +307,7 @@ Otras decisiones tomadas al diseñar:
 - `settlements.period` es el mes de alquiler que se liquida, el mismo `period` de la cuota. Con la regla de una cuota por contrato y período, hoy cada liquidación incluye una cuota; la tabla intermedia deja abierta la posibilidad de agrupar más.
 - `properties.rooms` admite NULL, porque un terreno no tiene ambientes. La aplicación lo exige para los demás tipos.
 - `users.phone` y `users.address` admiten NULL; la aplicación decide si son obligatorios.
-- Hay **cuatro roles**: `admin`, `employee`, `owner` y `tenant`. El enunciado habla de cuatro roles aunque solo describe tres, con "Administrador / Empleado" juntos; se separó el empleado del administrador. Como `roles` es una tabla, sumarlo no cambió el esquema. En qué se diferencian los permisos de uno y otro es una regla de la aplicación (filtros por rol) y todavía no está definida en los documentos de requisitos.
+- Hay **cuatro roles**: `admin`, `employee`, `owner` y `tenant`. El enunciado habla de cuatro roles aunque solo describe tres, con "Administrador / Empleado" juntos; se separó el empleado del administrador. Como `roles` es una tabla, sumarlo no cambió el esquema. Los permisos se definen por historia y filtro; por ejemplo, ambos roles acceden al dashboard ejecutivo, pero solo el Administrador gestiona usuarios y liquidaciones.
 - `payment_receipts` admite varios comprobantes por pago; el issue no pide limitarlo.
 - `notifications` guarda en `reference_type` y `reference_id` a qué registro se refiere, sin clave foránea porque apunta a tres tablas distintas.
 - Las alertas de vencimiento (HU-23, HU-24) no tienen tabla propia: la aplicación las detecta con consultas, para las que hay índices `(status, due_date)` en cuotas y `(status, end_date)` en contratos. Para que tengan estado leída / no leída, cada alerta detectada se registra una sola vez en `notifications` con el tipo `installment_due_soon` o `contract_expiring`. La aplicación evita duplicarla; la base no lo garantiza con un índice único.
@@ -395,7 +395,7 @@ Es el camino del comprimido de entrega (issue #71), paso a paso en la sección �
 |---|---|---|---|---|---|---|
 | `admin` | Administrador | Admin InmoGestion | Valor de `seed.adminEmail` (`admin@inmogestion.com`) | Activo | `seed.adminPassword` | `/admin/dashboard` |
 | `admin` | Administrador | Carla Rossi | `admin.demo@example.com` | Activo | `seed.demoPassword` | `/admin/dashboard` |
-| `employee` | Empleado | Esteban Martínez | `employee.demo@example.com` | Activo | `seed.demoPassword` | `/admin/dashboard` (sin acceso a `/admin/usuarios`) |
+| `employee` | Empleado | Esteban Martínez | `employee.demo@example.com` | Activo | `seed.demoPassword` | `/admin/dashboard` (sin acceso a `/admin/usuarios` ni `/admin/liquidaciones`) |
 | `owner` | Propietario | María Gómez / Jorge Sosa / Inversiones del Sur SA | `owner1.demo@example.com` / `owner2.demo@example.com` / `owner3.demo@example.com` | Activo | `seed.demoPassword` | `/propietario/dashboard` |
 | `tenant` | Inquilino | Lucas Pérez / Sofía Díaz / Martín López / Camila Torres | `tenant1.demo@example.com` a `tenant4.demo@example.com` | Activo | `seed.demoPassword` | `/inquilino/estado-cuenta` |
 | `tenant` | Inquilino (baja lógica) | Ana Vega | `former.tenant.demo@example.com` | Inactivo (`deleted_at IS NOT NULL`) | `seed.demoPassword` | Ingreso bloqueado (Escenario 5 de HU-01) |

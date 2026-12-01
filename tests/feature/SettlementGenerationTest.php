@@ -326,7 +326,7 @@ final class SettlementGenerationTest extends CIUnitTestCase
         $admin->assertSee('href="' . site_url('admin/liquidaciones') . '"');
 
         $_SESSION = [];
-        $employee = $this->withSession($employeeSession)->get('admin/dashboard');
+        $employee = $this->withSession($employeeSession)->get('admin/inmuebles');
         $employee->assertStatus(200);
         $employee->assertDontSee(site_url('admin/liquidaciones'));
     }

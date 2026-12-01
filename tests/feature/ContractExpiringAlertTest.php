@@ -79,9 +79,8 @@ final class ContractExpiringAlertTest extends CIUnitTestCase
 
         // Employee also receives their own notifications.
         $_SESSION = [];
-        $empDash  = $this->withSession($employeeSession)->get('admin/dashboard');
+        $empDash  = $this->withSession($employeeSession)->get('admin/inmuebles');
         $empDash->assertStatus(200);
-        $empDash->assertSeeElement('#expiring-contracts-alerts');
         $empDash->assertSeeElement('#unread-notifications-badge');
 
         // Owner dashboard shows the alert banner with owner contract links.

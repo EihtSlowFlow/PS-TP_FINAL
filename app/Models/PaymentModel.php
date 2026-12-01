@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
 use RuntimeException;
 use Throwable;
@@ -135,16 +136,14 @@ class PaymentModel extends Model
     }
 
     /**
-     * Computes `paidAmount - expectedTotal` in exact cents, formatted with two decimals (e.g. "-1500.00" or "0.00").
-     */
-    /**
-     * Lists all payments waiting for an admin/employee review ordered by oldest first.
+     * Lists payments waiting for an admin/employee review, oldest first; optionally limits the result.
      *
+     * @param int|null $limit Maximum rows to return; null leaves the queue unbounded
      * @return list<array<string, mixed>>
      */
-    public function findPendingValidationQueue(): array
+    public function findPendingValidationQueue(?int $limit = null): array
     {
-        $rows = $this->builder()
+        $builder = $this->builder()
             ->select(
                 'payments.id AS payment_id, payments.amount, payments.paid_on, payments.method, payments.reference_number, '
                 . 'payments.created_at AS submitted_at, payments.status, '
@@ -162,11 +161,72 @@ class PaymentModel extends Model
             ->join('payment_receipts AS receipt', 'receipt.payment_id = payments.id', 'left')
             ->where('payments.status', self::STATUS_PENDING_VALIDATION)
             ->orderBy('payments.created_at', 'ASC')
-            ->orderBy('payments.id', 'ASC')
-            ->get()
+            ->orderBy('payments.id', 'ASC');
+
+        if ($limit !== null) {
+            $builder->limit(max(1, min(50, $limit)));
+        }
+
+        $rows = $builder->get()
             ->getResultArray();
 
         return array_values($rows);
+    }
+
+    /**
+     * Approved collections grouped into the current month and the previous five calendar months (HU-25).
+     *
+     * @return array{months: list<array{period: string, label: string, amount: string, count: int, is_current: bool}>, total: string}
+     */
+    public function approvedCollectionsByMonth(?string $today = null): array
+    {
+        $today = $today ?? Time::now()->format('Y-m-d');
+        $currentMonth = substr($today, 0, 7);
+        $currentStart = $currentMonth . '-01';
+        $firstMonth = (new \DateTimeImmutable($currentStart))->modify('-5 months');
+        $endExclusive = (new \DateTimeImmutable($currentStart))->modify('+1 month')->format('Y-m-d');
+
+        $months = [];
+        for ($offset = 0; $offset < 6; $offset++) {
+            $period = $firstMonth->modify('+' . $offset . ' months')->format('Y-m');
+            $monthNumber = (int) substr($period, 5, 2);
+            $months[$period] = [
+                'period' => $period,
+                'label' => substr(InstallmentModel::MONTH_NAMES[$monthNumber], 0, 3),
+                'amount' => '0.00',
+                'count' => 0,
+                'is_current' => $period === $currentMonth,
+            ];
+        }
+
+        $rows = $this->builder()
+            ->select('amount, paid_on')
+            ->where('status', self::STATUS_APPROVED)
+            ->where('paid_on >=', $firstMonth->format('Y-m-d'))
+            ->where('paid_on <', $endExclusive)
+            ->orderBy('paid_on', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        foreach ($rows as $row) {
+            $period = substr((string) $row['paid_on'], 0, 7);
+            if (! isset($months[$period])) {
+                continue;
+            }
+
+            $months[$period]['amount'] = InstallmentModel::sumAmounts([
+                $months[$period]['amount'],
+                (string) $row['amount'],
+            ]);
+            $months[$period]['count']++;
+        }
+
+        $monthRows = array_values($months);
+
+        return [
+            'months' => $monthRows,
+            'total' => InstallmentModel::sumAmounts(array_column($monthRows, 'amount')),
+        ];
     }
 
     /**
@@ -182,6 +242,31 @@ class PaymentModel extends Model
             ->join('properties AS property', 'property.id = contracts.property_id')
             ->where('payments.status', self::STATUS_PENDING_VALIDATION)
             ->countAllResults();
+    }
+
+    /**
+     * Sums approved payments whose paid-on date belongs to the current calendar month (HU-25).
+     *
+     * @return array{count: int, amount: string}
+     */
+    public function approvedCollectedInMonth(?string $today = null): array
+    {
+        $today = $today ?? Time::now()->format('Y-m-d');
+        $monthStart = substr($today, 0, 7) . '-01';
+        $nextMonth = (new \DateTimeImmutable($monthStart))->modify('+1 month')->format('Y-m-d');
+
+        $row = $this->builder()
+            ->select('COUNT(*) AS payment_count, SUM(amount) AS collected_total', false)
+            ->where('status', self::STATUS_APPROVED)
+            ->where('paid_on >=', $monthStart)
+            ->where('paid_on <', $nextMonth)
+            ->get()
+            ->getRowArray() ?? [];
+
+        return [
+            'count' => (int) ($row['payment_count'] ?? 0),
+            'amount' => InstallmentModel::sumAmounts([$row['collected_total'] ?? '0']),
+        ];
     }
 
     /**

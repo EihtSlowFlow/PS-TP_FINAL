@@ -112,6 +112,94 @@ class InstallmentModel extends Model
     }
 
     /**
+     * Executive morosity summary (HU-25): refreshes overdue statuses for the given day, then compares tenants
+     * with at least one overdue installment against tenants that have any issued installment.
+     *
+     * @return array{percentage: int, overdue_tenants: int, total_tenants: int, count: int, amount: string}
+     */
+    public function executiveMorositySummary(?string $today = null): array
+    {
+        $today = $today ?? self::today();
+        $refresh = $this->refreshLateFees($today);
+
+        if ($refresh['failed'] > 0) {
+            throw new RuntimeException('Could not refresh overdue installments for the executive dashboard.');
+        }
+
+        $totalRow = $this->builder()
+            ->select('COUNT(DISTINCT contracts.tenant_id) AS total_tenants', false)
+            ->join('contracts', 'contracts.id = installments.contract_id')
+            ->get()
+            ->getRowArray() ?? [];
+
+        $overdueRow = $this->builder()
+            ->select(
+                'COUNT(DISTINCT contracts.tenant_id) AS overdue_tenants, '
+                . 'COUNT(installments.id) AS overdue_count, SUM(installments.base_amount + installments.late_fee) AS overdue_total',
+                false
+            )
+            ->join('contracts', 'contracts.id = installments.contract_id')
+            ->where('installments.status', self::STATUS_OVERDUE)
+            ->get()
+            ->getRowArray() ?? [];
+
+        $totalTenants = (int) ($totalRow['total_tenants'] ?? 0);
+        $overdueTenants = (int) ($overdueRow['overdue_tenants'] ?? 0);
+        $percentage = $totalTenants > 0
+            ? (int) round(($overdueTenants * 100) / $totalTenants)
+            : 0;
+
+        return [
+            'percentage' => $percentage,
+            'overdue_tenants' => $overdueTenants,
+            'total_tenants' => $totalTenants,
+            'count' => (int) ($overdueRow['overdue_count'] ?? 0),
+            'amount' => self::sumAmounts([$overdueRow['overdue_total'] ?? '0']),
+        ];
+    }
+
+    /**
+     * The oldest overdue installments with tenant and property details for the HU-25 dashboard table.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findOverdueForDashboard(int $limit = 5, ?string $today = null): array
+    {
+        $today = $today ?? self::today();
+        $limit = max(1, min(20, $limit));
+
+        $rows = $this->builder()
+            ->select(
+                'installments.id AS installment_id, installments.period, installments.due_date, '
+                . 'installments.base_amount, installments.late_fee, '
+                . 'contracts.id AS contract_id, '
+                . 'properties.address AS property_address, properties.city AS property_city, '
+                . 'tenant.first_name AS tenant_first_name, tenant.last_name AS tenant_last_name'
+            )
+            ->join('contracts', 'contracts.id = installments.contract_id')
+            ->join('properties', 'properties.id = contracts.property_id')
+            ->join('users AS tenant', 'tenant.id = contracts.tenant_id')
+            ->where('installments.status', self::STATUS_OVERDUE)
+            ->where('installments.due_date <', $today)
+            ->orderBy('installments.due_date', 'ASC')
+            ->orderBy('installments.id', 'ASC')
+            ->limit($limit)
+            ->get()
+            ->getResultArray();
+
+        foreach ($rows as &$row) {
+            $row['days_late'] = LateFeeCalculator::daysLate((string) $row['due_date'], $today);
+            $row['total_amount'] = self::sumAmounts([
+                (string) $row['base_amount'],
+                (string) $row['late_fee'],
+            ]);
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
      * Builds the period ("YYYY-MM-01") from a year and a month typed by the user, or returns null when either is not
      * a whole number, the month is not between 1 and 12 or the year is outside the accepted range (HU-13 Scenario 4).
      */

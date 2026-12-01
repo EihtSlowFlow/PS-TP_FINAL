@@ -95,7 +95,7 @@ final class PaymentReviewTest extends CIUnitTestCase
         // Admins and employees see the number next to "Pagos" on any panel page; a tenant never does.
         foreach ([$adminSession, $employeeSession] as $session) {
             $_SESSION = [];
-            $page     = $this->withSession($session)->get('admin/dashboard');
+            $page     = $this->withSession($session)->get('admin/inmuebles');
             $page->assertStatus(200);
             $page->assertSeeElement('#pending-payments-badge');
             $this->assertMatchesRegularExpression(
