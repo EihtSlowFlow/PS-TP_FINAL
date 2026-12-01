@@ -84,6 +84,7 @@ $isLand        = $typeValue === PropertyModel::TYPE_LAND;
                                     class="form-control<?= isset($errors['type']) ? ' is-invalid' : '' ?>"
                                     aria-invalid="<?= isset($errors['type']) ? 'true' : 'false' ?>"
                                 >
+                                    <option value="" disabled<?= $typeValue === '' ? ' selected' : '' ?>>Seleccioná un tipo</option>
                                     <?php foreach (PropertyModel::TYPE_LABELS as $typeKey => $typeLabel): ?>
                                         <option value="<?= esc($typeKey) ?>"<?= $typeValue === $typeKey ? ' selected' : '' ?>><?= esc($typeLabel) ?></option>
                                     <?php endforeach; ?>

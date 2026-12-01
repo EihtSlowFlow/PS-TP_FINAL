@@ -50,7 +50,7 @@ $this->extend('layouts/panel');
                     <span class="badge-pill badge-neutral">Actualizado al <?= esc(date('d/m/Y', strtotime($today))) ?></span>
                 </div>
 
-                <div class="kpi-grid owner-dashboard-kpis" aria-label="Resumen de tu actividad">
+                <div class="kpi-grid owner-dashboard-kpis" role="group" aria-label="Resumen de tu actividad">
                     <article class="kpi-card" id="owner-kpi-properties">
                         <div>
                             <span class="kpi-label">Inmuebles registrados</span>

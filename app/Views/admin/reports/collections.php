@@ -107,7 +107,7 @@ $pdfUrl = site_url('admin/reportes/recaudacion/pdf') . '?' . http_build_query($f
                         </div>
                     </section>
                 <?php else: ?>
-                    <div class="kpi-grid" id="collections-report-summary" aria-label="Resumen de recaudación">
+                    <div class="kpi-grid" id="collections-report-summary" role="group" aria-label="Resumen de recaudación">
                         <article class="kpi-card">
                             <div>
                                 <span class="kpi-label">Total recaudado</span>

@@ -112,7 +112,7 @@ $pdfUrl = site_url('admin/reportes/morosidad/pdf') . '?' . http_build_query($fil
                         </div>
                     </section>
                 <?php else: ?>
-                    <div class="kpi-grid" id="morosity-report-summary" aria-label="Resumen de morosidad">
+                    <div class="kpi-grid" id="morosity-report-summary" role="group" aria-label="Resumen de morosidad">
                         <article class="kpi-card">
                             <div>
                                 <span class="kpi-label">Total adeudado</span>
