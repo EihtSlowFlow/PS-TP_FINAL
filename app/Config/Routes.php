@@ -34,6 +34,13 @@ $routes->group('auth', static function (RouteCollection $routes): void {
 $routes->group('admin', ['filter' => ['auth', 'role:admin,employee']], static function (RouteCollection $routes): void {
     // Executive dashboard (HU-25), available to both administration roles.
     $routes->get('dashboard', 'DashboardController::adminDashboard');
+    // HU-27 reports and CSV exports are available to administrators and employees.
+    $routes->get('reportes/morosidad', 'ReportController::morosity');
+    $routes->get('reportes/morosidad/exportar', 'ReportController::exportMorosity');
+    $routes->get('reportes/morosidad/pdf', 'ReportController::exportMorosityPdf');
+    $routes->get('reportes/recaudacion', 'ReportController::collections');
+    $routes->get('reportes/recaudacion/exportar', 'ReportController::exportCollections');
+    $routes->get('reportes/recaudacion/pdf', 'ReportController::exportCollectionsPdf');
 
     // Property management: listing, creation, edition and logical deactivation (HU-07, HU-08, HU-09)
     $routes->get('inmuebles', 'PropertyController::index');
@@ -95,6 +102,7 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function (R
     $routes->get('liquidaciones', 'SettlementController::index');
     $routes->get('liquidaciones/(:num)', 'SettlementController::show/$1');
     $routes->post('liquidaciones/(:num)/transferencia', 'SettlementController::transfer/$1');
+
 });
 
 // Owner portal routes (HU-01, HU-32)

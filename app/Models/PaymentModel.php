@@ -4,6 +4,7 @@ namespace App\Models;
 
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
@@ -226,6 +227,90 @@ class PaymentModel extends Model
         return [
             'months' => $monthRows,
             'total' => InstallmentModel::sumAmounts(array_column($monthRows, 'amount')),
+        ];
+    }
+
+    /**
+     * Approved payments for the HU-27 collections report, filtered by paid month and payment method.
+     *
+     * @return array{
+     *     items: list<array<string, mixed>>,
+     *     payment_count: int,
+     *     total: string,
+     *     period_totals: list<array{period: string, label: string, amount: string}>
+     * }
+     */
+    public function findApprovedCollectionsForReport(?string $from, ?string $to, ?string $method): array
+    {
+        foreach ([$from, $to] as $period) {
+            if ($period !== null && preg_match('/^(?:19|20|21)[0-9]{2}-(0[1-9]|1[0-2])$/D', $period) !== 1) {
+                throw new InvalidArgumentException('Report months must use YYYY-MM format.');
+            }
+        }
+
+        if ($from !== null && $to !== null && $from > $to) {
+            throw new InvalidArgumentException('The report start month cannot be after its end month.');
+        }
+
+        if ($method !== null && ! array_key_exists($method, self::METHODS)) {
+            throw new InvalidArgumentException('The report payment method is not supported.');
+        }
+
+        $builder = $this->builder()
+            ->select(
+                'payments.id AS payment_id, payments.amount, payments.paid_on, payments.method, payments.reference_number, '
+                . 'installments.period, '
+                . 'tenant.first_name AS tenant_first_name, tenant.last_name AS tenant_last_name, '
+                . 'property.address AS property_address, property.city AS property_city'
+            )
+            ->join('installments', 'installments.id = payments.installment_id')
+            ->join('contracts', 'contracts.id = installments.contract_id')
+            ->join('users AS tenant', 'tenant.id = contracts.tenant_id')
+            ->join('properties AS property', 'property.id = contracts.property_id')
+            ->where('payments.status', self::STATUS_APPROVED)
+            ->orderBy('payments.paid_on', 'DESC')
+            ->orderBy('payments.id', 'DESC');
+
+        if ($from !== null) {
+            $builder->where('payments.paid_on >=', $from . '-01');
+        }
+
+        if ($to !== null) {
+            $endExclusive = (new \DateTimeImmutable($to . '-01'))->modify('+1 month')->format('Y-m-d');
+            $builder->where('payments.paid_on <', $endExclusive);
+        }
+
+        if ($method !== null) {
+            $builder->where('payments.method', $method);
+        }
+
+        $items = array_values($builder->get()->getResultArray());
+        $periodAmounts = [];
+        $amounts = [];
+
+        foreach ($items as $item) {
+            $period = substr((string) $item['paid_on'], 0, 7);
+            $periodAmounts[$period] ??= [];
+            $periodAmounts[$period][] = (string) $item['amount'];
+            $amounts[] = (string) $item['amount'];
+        }
+
+        ksort($periodAmounts);
+        $periodTotals = [];
+
+        foreach ($periodAmounts as $period => $periodAmountList) {
+            $periodTotals[] = [
+                'period' => $period,
+                'label' => InstallmentModel::labelForPeriod($period . '-01'),
+                'amount' => InstallmentModel::sumAmounts($periodAmountList),
+            ];
+        }
+
+        return [
+            'items' => $items,
+            'payment_count' => count($items),
+            'total' => InstallmentModel::sumAmounts($amounts),
+            'period_totals' => $periodTotals,
         ];
     }
 

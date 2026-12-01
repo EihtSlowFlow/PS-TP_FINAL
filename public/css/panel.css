@@ -2519,6 +2519,11 @@ select.form-control {
 /* --------------------------------------------------------------------------
  * Print (settlement receipt, delinquency report): no chrome, no textures, no shadows.
  * ------------------------------------------------------------------------ */
+.report-print-brand,
+.report-print-footer {
+    display: none;
+}
+
 @media print {
     .panel-sidebar,
     .panel-topbar,
@@ -2541,6 +2546,57 @@ select.form-control {
     .kpi-card {
         border-bottom-width: 1px;
         box-shadow: none;
+    }
+
+    .report-print-brand,
+    .report-print-footer {
+        display: block;
+        color: var(--text-main);
+    }
+
+    .report-print-brand {
+        border-bottom: 1px solid var(--border-default);
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .report-brand-lockup {
+        align-items: center;
+        display: flex;
+        font-family: var(--font-display);
+        gap: 0.5rem;
+    }
+
+    .report-brand-icon {
+        align-items: center;
+        background: var(--accent);
+        border-radius: 6px;
+        color: var(--on-accent);
+        display: inline-flex;
+        height: 1.75rem;
+        justify-content: center;
+        width: 1.75rem;
+    }
+
+    .report-print-brand h2,
+    .report-print-brand p {
+        margin: 0.25rem 0;
+    }
+
+    .report-print-footer {
+        border-top: 1px solid var(--border-default);
+        font-size: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.5rem;
+    }
+
+    .report-filters,
+    .report-print-brand + .report-filters {
+        display: none !important;
+    }
+
+    .table-responsive {
+        overflow: visible;
     }
 }
 

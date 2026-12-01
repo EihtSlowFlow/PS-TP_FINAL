@@ -63,7 +63,7 @@ Cubren las 28 historias de usuario de `historias_de_usuario/` (HU-01 a HU-27 y H
 | ADM-13 | Liquidaciones: generar | Administrador | HU-19 | `/admin/liquidaciones/generar` |
 | ADM-14a | Liquidaciones: listado | Administrador | HU-20 | `/admin/liquidaciones` |
 | ADM-14b | Liquidación: detalle y transferencia | Administrador | HU-20 | a definir |
-| ADM-15a | Reporte de morosidad | Administrador | HU-27 | `/admin/reportes/morosidad` |
+| ADM-15a | Reporte de morosidad | Administrador y Empleado | HU-27 | `/admin/reportes/morosidad` |
 | ADM-15b | Reporte de morosidad: impresión | Impresión | HU-27 | vista @media print |
 | INQ-01 | Estado de cuenta | Inquilino | HU-15, HU-23 | `/inquilino/estado-cuenta` |
 | INQ-02 | Informar pago | Inquilino | HU-16 | `/inquilino/pagos/registrar/:cuota_id` |
@@ -381,7 +381,7 @@ LAYOUT: sidebar café #3B2A20 de 260px con logo (casa café sobre miel + "InmoGe
 ```text
 Diseñá la pantalla «Reporte de morosidad» de InmoGestión 2026, una plataforma de gestión inmobiliaria y de alquileres.
 
-Filtros: rango de fechas de vencimiento (desde y hasta), días de atraso (Cualquiera, +15, +30, +60) y "Aplicar filtros"; a la derecha, botón "Imprimir / Exportar". Tres tarjetas: Total adeudado $ 1.569.230, Inquilinos en mora 2, Cuotas impagas 3. Tabla: inquilino, teléfono (enlace), inmueble, cuotas impagas, base, recargos, total adeudado, días de atraso máximo. Filas: Joaquín Medina · 2920 45-6789 · Mitre 845 · 1 · $ 650.000 · $ 87.750 · $ 737.750 · 27 días; Tomás Aguirre · 2920 51-2233 · Moreno 560, PB · 2 · $ 780.000 · $ 51.480 · $ 831.480 · 32 días. Fila de totales: $ 1.430.000 · $ 139.230 · $ 1.569.230.
+Filtros: rango de fechas de vencimiento (desde y hasta), días de atraso (Cualquiera, +15, +30, +60) y "Aplicar filtros"; a la derecha, botones "Imprimir", "Descargar PDF" y "Descargar CSV (Excel)". Tres tarjetas: Total adeudado $ 1.569.230, Inquilinos en mora 2, Cuotas impagas 3. Tabla: inquilino, teléfono (enlace), inmueble, cuotas impagas, base, recargos, total adeudado, días de atraso máximo. Filas: Joaquín Medina · 2920 45-6789 · Mitre 845 · 1 · $ 650.000 · $ 87.750 · $ 737.750 · 27 días; Tomás Aguirre · 2920 51-2233 · Moreno 560, PB · 2 · $ 780.000 · $ 51.480 · $ 831.480 · 32 días. Fila de totales: $ 1.430.000 · $ 139.230 · $ 1.569.230.
 
 ESTILO: web desktop 1440px, admin template limpio y sobrio, todo en español rioplatense. Inter; títulos y marca en serif Fraunces. Madera y melamina: primario nogal #7A4B2A; sidebar café #3B2A20 con veta sutil, activo miel #D9A566; fondo lino #F5EFE6; tarjetas #FFFDF9, radio 12px, borde #E4D9C9, canto inferior #D3C3AE; texto #3A2E26, secundario #6B5E52. Éxito #10B981, peligro #EF4444, advertencia #F59E0B, info #2563EB. Badges con ícono + texto. Íconos de línea. Hoy es 06/11/2026; fechas dd/mm/aaaa; montos como $ 420.000.
 LAYOUT: sidebar café #3B2A20 de 260px con logo (casa café sobre miel + "InmoGestión"), ítems con ícono (activo: miel #D9A566, texto #2B1D14) y abajo el usuario (Laura Benítez, Administradora) con "Cerrar Sesión". Barra superior con breadcrumb, campana con contador rojo y avatar. Menú: Dashboard, Usuarios, Inmuebles, Contratos, Cuotas (Emitir cuotas y Cobranzas), Pagos, Liquidaciones, Reportes. Activo: Reportes.
@@ -392,9 +392,9 @@ LAYOUT: sidebar café #3B2A20 de 260px con logo (casa café sobre miel + "InmoGe
 ```text
 Diseñá la pantalla «Reporte de morosidad: impresión» de InmoGestión 2026, una plataforma de gestión inmobiliaria y de alquileres.
 
-Diseñá la vista de impresión del reporte de morosidad, sin sidebar, barra superior, filtros ni botones de la app. Contenido: logo, título "Reporte de morosidad", "Fecha de emisión: 06/11/2026", "Filtros aplicados: ninguno", tabla (inquilino, teléfono, inmueble, cuotas impagas, base, recargos, total adeudado, días de atraso máximo) con las filas Joaquín Medina · 2920 45-6789 · Mitre 845 · 1 · $ 650.000 · $ 87.750 · $ 737.750 · 27 días y Tomás Aguirre · 2920 51-2233 · Moreno 560, PB · 2 · $ 780.000 · $ 51.480 · $ 831.480 · 32 días, y la fila de totales $ 1.430.000 · $ 139.230 · $ 1.569.230. Pie: "Generado por Laura Benítez · InmoGestión 2026".
+Diseñá la vista de impresión del reporte de morosidad, sin sidebar, barra superior, filtros ni botones de la app, en A4 horizontal para dar lugar a las ocho columnas. Contenido: logo, título "Reporte de morosidad", "Fecha de emisión: 06/11/2026", "Filtros aplicados: ninguno", tabla (inquilino, teléfono, inmueble, cuotas impagas, base, recargos, total adeudado, días de atraso máximo) con las filas Joaquín Medina · 2920 45-6789 · Mitre 845 · 1 · $ 650.000 · $ 87.750 · $ 737.750 · 27 días y Tomás Aguirre · 2920 51-2233 · Moreno 560, PB · 2 · $ 780.000 · $ 51.480 · $ 831.480 · 32 días, y la fila de totales $ 1.430.000 · $ 139.230 · $ 1.569.230. Pie: "Generado por Laura Benítez · InmoGestión 2026".
 
-ESTILO: documento A4 vertical imprimible, fondo blanco, sin sombras, texturas ni degradados, legible en blanco y negro, fuente Inter, español rioplatense. Hoy es 06/11/2026; fechas dd/mm/aaaa; montos como $ 420.000.
+ESTILO: documento A4 horizontal imprimible, fondo blanco, sin sombras, texturas ni degradados, legible en blanco y negro, fuente Inter, español rioplatense. Hoy es 06/11/2026; fechas dd/mm/aaaa; montos como $ 420.000.
 ```
 
 ## Inquilino

@@ -7,6 +7,7 @@ use App\Libraries\RentUpdateCalculator;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
@@ -197,6 +198,140 @@ class InstallmentModel extends Model
         unset($row);
 
         return $rows;
+    }
+
+    /**
+     * Groups overdue installments by tenant and property for the HU-27 morosity report.
+     *
+     * @return array{
+     *     items: list<array<string, mixed>>,
+     *     tenant_count: int,
+     *     installment_count: int,
+     *     base_total: string,
+     *     late_fee_total: string,
+     *     total: string
+     * }
+     */
+    public function findMorosityReport(
+        ?string $from,
+        ?string $to,
+        int $minimumDaysLate,
+        ?string $today = null
+    ): array {
+        $today = $today ?? self::today();
+        LateFeeCalculator::assertValidDate($today);
+
+        foreach ([$from, $to] as $date) {
+            if ($date !== null) {
+                LateFeeCalculator::assertValidDate($date);
+            }
+        }
+
+        if ($from !== null && $to !== null && $from > $to) {
+            throw new InvalidArgumentException('The report start date cannot be after its end date.');
+        }
+
+        if (! in_array($minimumDaysLate, [0, 15, 30, 60], true)) {
+            throw new InvalidArgumentException('The minimum days late filter is not supported.');
+        }
+
+        $refresh = $this->refreshLateFees($today);
+        if ($refresh['failed'] > 0) {
+            throw new RuntimeException('Could not refresh overdue installments for the morosity report.');
+        }
+
+        $builder = $this->builder()
+            ->select(
+                'installments.id AS installment_id, installments.due_date, installments.base_amount, installments.late_fee, '
+                . 'contracts.tenant_id, contracts.property_id, '
+                . 'tenant.first_name AS tenant_first_name, tenant.last_name AS tenant_last_name, tenant.phone AS tenant_phone, '
+                . 'properties.address AS property_address, properties.city AS property_city'
+            )
+            ->join('contracts', 'contracts.id = installments.contract_id')
+            ->join('users AS tenant', 'tenant.id = contracts.tenant_id')
+            ->join('properties', 'properties.id = contracts.property_id')
+            ->where('installments.status', self::STATUS_OVERDUE)
+            ->where('installments.due_date <', $today)
+            ->orderBy('tenant.last_name', 'ASC')
+            ->orderBy('tenant.first_name', 'ASC')
+            ->orderBy('properties.address', 'ASC')
+            ->orderBy('installments.due_date', 'ASC')
+            ->orderBy('installments.id', 'ASC');
+
+        if ($from !== null) {
+            $builder->where('installments.due_date >=', $from);
+        }
+
+        if ($to !== null) {
+            $builder->where('installments.due_date <=', $to);
+        }
+
+        $grouped = [];
+        $tenantIds = [];
+        $installmentCount = 0;
+        $baseAmounts = [];
+        $lateFees = [];
+
+        foreach ($builder->get()->getResultArray() as $row) {
+            $daysLate = LateFeeCalculator::daysLate((string) $row['due_date'], $today);
+            if ($daysLate < $minimumDaysLate) {
+                continue;
+            }
+
+            $tenantId = (int) $row['tenant_id'];
+            $propertyId = (int) $row['property_id'];
+            $groupKey = $tenantId . ':' . $propertyId;
+
+            if (! isset($grouped[$groupKey])) {
+                $grouped[$groupKey] = [
+                    'tenant_id' => $tenantId,
+                    'tenant_first_name' => (string) $row['tenant_first_name'],
+                    'tenant_last_name' => (string) $row['tenant_last_name'],
+                    'tenant_phone' => (string) ($row['tenant_phone'] ?? ''),
+                    'property_address' => (string) $row['property_address'],
+                    'property_city' => (string) $row['property_city'],
+                    'installment_count' => 0,
+                    'base_total' => '0.00',
+                    'late_fee_total' => '0.00',
+                    'total' => '0.00',
+                    'max_days_late' => 0,
+                ];
+            }
+
+            $baseAmount = (string) $row['base_amount'];
+            $lateFee = (string) $row['late_fee'];
+            $grouped[$groupKey]['installment_count']++;
+            $grouped[$groupKey]['base_total'] = self::sumAmounts([
+                $grouped[$groupKey]['base_total'],
+                $baseAmount,
+            ]);
+            $grouped[$groupKey]['late_fee_total'] = self::sumAmounts([
+                $grouped[$groupKey]['late_fee_total'],
+                $lateFee,
+            ]);
+            $grouped[$groupKey]['total'] = self::sumAmounts([
+                $grouped[$groupKey]['base_total'],
+                $grouped[$groupKey]['late_fee_total'],
+            ]);
+            $grouped[$groupKey]['max_days_late'] = max($grouped[$groupKey]['max_days_late'], $daysLate);
+
+            $tenantIds[$tenantId] = true;
+            $installmentCount++;
+            $baseAmounts[] = $baseAmount;
+            $lateFees[] = $lateFee;
+        }
+
+        $baseTotal = self::sumAmounts($baseAmounts);
+        $lateFeeTotal = self::sumAmounts($lateFees);
+
+        return [
+            'items' => array_values($grouped),
+            'tenant_count' => count($tenantIds),
+            'installment_count' => $installmentCount,
+            'base_total' => $baseTotal,
+            'late_fee_total' => $lateFeeTotal,
+            'total' => self::sumAmounts([$baseTotal, $lateFeeTotal]),
+        ];
     }
 
     /**

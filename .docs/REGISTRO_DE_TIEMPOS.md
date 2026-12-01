@@ -51,7 +51,8 @@
 | [#60](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/60), [#46](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/46) y [#71](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/71) (pasos 1 a 4) | HU-35 y HU-21 | Datos de cobro del propietario; consulta de liquidaciones y recibos del propietario; esquema, datos de demo e instalación solo con scripts (#71). Se hicieron juntos en una rama: el tiempo es conjunto | LauPerisse (con Claude Code) | 8 (2 + 3 + 3) | 01/12 07:05 | 01/12 08:55 | **1 h 50 min** | 1 h 50 min | Medido (sin pausas de más de 10 min; incluye la suite completa, 1 h 10 min en un solo proceso) |
 | [#50](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/50) | HU-25 | Dashboard ejecutivo | joaquincorbalan (Copilot SDK en VS Code) | 8 | 01/12 15:12 | 01/12 15:46 | **34 min** | 34 min | Medido (horarios informados por el usuario; sin pausas reportadas) |
 | [#51](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/51) | HU-26 | Panel resumen del propietario | joaquincorbalan (Copilot SDK en VS Code) | 3 | 01/12 15:54 | 01/12 16:03 | **9 min** | 9 min | Medido (horarios informados por el usuario; sin pausas reportadas) |
-| **Total registrado** | | | | **140** | | | **22 h 29 min** | **25 h 44 min** | |
+| — | HU-27 | Reportes de recaudación y morosidad | joaquincorbalan (Copilot SDK en VS Code) | 5 | 01/12 16:34 | 01/12 17:21 | **37 min** | 47 min | Medido (horarios informados por el usuario; pausa de 10 min descontada) |
+| **Total registrado** | | | | **145** | | | **23 h 06 min** | **26 h 31 min** | |
 
 Sin registro de tiempo (los hizo otro integrante; que cada responsable complete su fila con el método de la [sección 3](#3-cómo-registrar-el-tiempo-de-cada-issue-de-ahora-en-adelante)):
 
