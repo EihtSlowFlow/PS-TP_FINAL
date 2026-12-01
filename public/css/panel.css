@@ -717,6 +717,87 @@ summary:focus-visible,
     padding: 1.5rem 1rem;
 }
 
+.owner-dashboard-section {
+    margin-bottom: 1.5rem;
+}
+
+.owner-dashboard-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.owner-property-status-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.owner-property-status-counts strong {
+    color: var(--heading);
+    font-size: 1rem;
+}
+
+.owner-property-status-bar {
+    display: flex;
+    width: 100%;
+    height: 0.5rem;
+    margin-top: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-muted);
+}
+
+.owner-property-status-rented {
+    background: var(--primary);
+}
+
+.owner-property-status-available {
+    background: var(--success);
+}
+
+.owner-property-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.owner-property-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.owner-property-item:first-child {
+    padding-top: 0;
+}
+
+.owner-property-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.owner-property-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.owner-property-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .kpi-card {
     background: var(--surface);
     border: 1px solid var(--border-default);
@@ -2422,6 +2503,12 @@ select.form-control {
 
     .panel-title {
         font-size: 1.4rem;
+    }
+
+    .owner-dashboard-section-header,
+    .owner-property-item {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .page-header .btn {

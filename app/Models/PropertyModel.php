@@ -4,6 +4,7 @@ namespace App\Models;
 
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
@@ -849,6 +850,80 @@ class PropertyModel extends Model
             ->countAllResults();
 
         return $counts;
+    }
+
+    /**
+     * Counts one owner's active registered properties; only approved properties count as rented or available.
+     *
+     * @return array{total: int, available: int, rented: int, other: int}
+     */
+    public function getOwnerDashboardStatusCounts(int $ownerId): array
+    {
+        $counts = ['total' => 0, 'available' => 0, 'rented' => 0, 'other' => 0];
+
+        if ($ownerId <= 0) {
+            throw new InvalidArgumentException('Owner ID must be positive.');
+        }
+
+        $rows = $this->builder()
+            ->select('status, approval_status, COUNT(id) AS properties_count')
+            ->where('owner_id', $ownerId)
+            ->where('deleted_at', null)
+            ->groupBy(['status', 'approval_status'])
+            ->get()
+            ->getResultArray();
+
+        foreach ($rows as $row) {
+            $count = (int) $row['properties_count'];
+            $counts['total'] += $count;
+
+            if ((string) $row['approval_status'] !== self::APPROVAL_APPROVED) {
+                continue;
+            }
+
+            $status = (string) $row['status'];
+            if ($status === self::STATUS_AVAILABLE || $status === self::STATUS_RENTED) {
+                $counts[$status] += $count;
+            }
+        }
+
+        $counts['other'] = $counts['total'] - $counts['available'] - $counts['rented'];
+
+        return $counts;
+    }
+
+    /**
+     * The owner's most recent active properties, including the tenant of any in-force contract.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findForOwnerDashboard(int $ownerId, int $limit = 3): array
+    {
+        if ($ownerId <= 0) {
+            throw new InvalidArgumentException('Owner ID must be positive.');
+        }
+
+        $inForceStatus = ContractModel::STATUS_IN_FORCE;
+
+        return $this->builder()
+            ->select(
+                'properties.id, properties.address, properties.city, properties.type, properties.rooms, '
+                . 'properties.status, properties.approval_status, '
+                . 'contracts.id AS contract_id, tenant.first_name AS tenant_first_name, tenant.last_name AS tenant_last_name'
+            )
+            ->join(
+                'contracts',
+                "contracts.property_id = properties.id AND contracts.status = '{$inForceStatus}'",
+                'left',
+                false
+            )
+            ->join('users AS tenant', 'tenant.id = contracts.tenant_id', 'left')
+            ->where('properties.owner_id', $ownerId)
+            ->where('properties.deleted_at', null)
+            ->orderBy('properties.id', 'DESC')
+            ->limit(max(1, min(10, $limit)))
+            ->get()
+            ->getResultArray();
     }
 
     /**

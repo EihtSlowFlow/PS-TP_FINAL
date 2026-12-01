@@ -64,22 +64,27 @@ class DashboardController extends BaseController
     public function ownerDashboard(): string
     {
         $ownerId = (int) session()->get('user_id');
+        $today = InstallmentModel::today();
+        $panelContext = $this->panelContext('Dashboard del propietario', 'Dashboard', 'propietario-dashboard');
+        $propertyModel = model(PropertyModel::class);
+        $settlementModel = model(SettlementModel::class);
+        $ownerName = trim((string) $panelContext['userName']);
+        $ownerFirstName = $ownerName !== '' ? explode(' ', $ownerName)[0] : 'Propietario';
 
-        return $this->renderPanel(
-            pageTitle: 'Dashboard del propietario',
-            breadcrumb: 'Dashboard',
-            activeMenu: 'propietario-dashboard',
-            heading: 'Panel del propietario',
-            subtitle: 'Resumen de inmuebles administrados, contratos vigentes y liquidaciones.',
-            allowedNote: 'Sección habilitada para el rol Propietario.',
-            extraData: [
-                'expiringContracts'       => model(ContractModel::class)->findExpiringSoon($ownerId),
-                'expiringContractBaseUrl' => 'propietario/contratos',
-                'isOwnerExpiringView'     => true,
-                // HU-35 Scenario 4: remind the owner to load the account where the settlements are transferred.
-                'payoutAccountMissing'    => model(OwnerPayoutAccountModel::class)->findForOwner($ownerId) === null,
-            ]
-        );
+        return view('dashboard/owner', array_merge($panelContext, [
+            'ownerFirstName' => $ownerFirstName,
+            'today' => $today,
+            'propertyCounts' => $propertyModel->getOwnerDashboardStatusCounts($ownerId),
+            'ownerProperties' => $propertyModel->findForOwnerDashboard($ownerId),
+            'transferredLastYear' => $settlementModel->transferredSummaryForOwner($ownerId, $today),
+            'pendingTransfers' => $settlementModel->pendingBalance($ownerId),
+            'recentSettlements' => $settlementModel->findRecentForOwner($ownerId),
+            'expiringContracts' => model(ContractModel::class)->findExpiringSoon($ownerId, $today),
+            'expiringContractBaseUrl' => 'propietario/contratos',
+            'isOwnerExpiringView' => true,
+            // HU-35 Scenario 4: remind the owner to load the account where the settlements are transferred.
+            'payoutAccountMissing' => model(OwnerPayoutAccountModel::class)->findForOwner($ownerId) === null,
+        ]));
     }
 
     /** Tenant account statement (HU-15). */

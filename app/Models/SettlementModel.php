@@ -6,6 +6,7 @@ use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
@@ -560,6 +561,63 @@ class SettlementModel extends Model
             'count'  => (int) ($row['settlements_count'] ?? 0),
             'amount' => self::fromCents(self::toCents((string) ($row['net_total'] ?? '0'))),
         ];
+    }
+
+    /**
+     * Net amount credited to one owner by transfers in the trailing twelve-month period, including today.
+     *
+     * @return array{count: int, amount: string}
+     */
+    public function transferredSummaryForOwner(int $ownerId, ?string $today = null): array
+    {
+        if ($ownerId <= 0) {
+            throw new InvalidArgumentException('Owner ID must be positive.');
+        }
+
+        $todayDate = new DateTimeImmutable($today ?? Time::now()->format('Y-m-d'));
+        $fromDate = $todayDate->modify('-1 year')->format('Y-m-d');
+        $untilDate = $todayDate->modify('+1 day')->format('Y-m-d');
+
+        $row = $this->builder()
+            ->select('COUNT(*) AS settlements_count, SUM(net_amount) AS net_total', false)
+            ->where('owner_id', $ownerId)
+            ->where('status', self::STATUS_TRANSFERRED)
+            ->where('transferred_at >=', $fromDate)
+            ->where('transferred_at <', $untilDate)
+            ->get()
+            ->getRowArray() ?? [];
+
+        return [
+            'count' => (int) ($row['settlements_count'] ?? 0),
+            'amount' => self::fromCents(self::toCents((string) ($row['net_total'] ?? '0'))),
+        ];
+    }
+
+    /**
+     * Most recent settlements of one owner, with the property label for their dashboard.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findRecentForOwner(int $ownerId, int $limit = 3): array
+    {
+        if ($ownerId <= 0) {
+            throw new InvalidArgumentException('Owner ID must be positive.');
+        }
+
+        return $this->builder()
+            ->select(
+                'settlements.id AS settlement_id, settlements.period, settlements.net_amount, '
+                . 'settlements.status, settlements.transferred_at, '
+                . 'properties.address AS property_address, properties.city AS property_city'
+            )
+            ->join('contracts', 'contracts.id = settlements.contract_id')
+            ->join('properties', 'properties.id = contracts.property_id')
+            ->where('settlements.owner_id', $ownerId)
+            ->orderBy('settlements.period', 'DESC')
+            ->orderBy('settlements.id', 'DESC')
+            ->limit(max(1, min(10, $limit)))
+            ->get()
+            ->getResultArray();
     }
 
     /**

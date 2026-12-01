@@ -7,8 +7,8 @@
 | Proyecto | InmoGestión 2026 |
 | Historia / issue | HU-25 — Dashboard ejecutivo · #50 |
 | Fecha | 2026-12-01 |
-| Inicio | 2026-12-01 15:12 (según hora del pedido) |
-| Fin / tiempo efectivo | Pendiente de medir con precisión; no se infiere |
+| Inicio | 2026-12-01 15:12 (horario informado por el usuario) |
+| Fin / tiempo efectivo | 2026-12-01 15:46 · 34 min (34 min de reloj; sin pausas reportadas) |
 | Estado global | 🟡 Implementación realizada; validación pendiente |
 | Avance | 95 % |
 
