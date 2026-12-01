@@ -1,19 +1,24 @@
--- InmoGestión 2026 - database schema (reference copy)
+-- InmoGestión 2026 - database schema
 --
--- Generated on 2026-11-06 from the CodeIgniter migrations in app/Database/Migrations (issue #22),
--- with MySQL 8.4. Tables are listed in dependency order.
+-- Generated on 2026-12-01 with mysqldump --no-data from a database migrated with the CodeIgniter migrations in
+-- app/Database/Migrations (issues #22 and #71), with MySQL 8.4. Tables are listed in dependency order: 14 tables of
+-- the application plus `migrations`, the table where CodeIgniter records which migrations already ran.
 --
--- USE IT TO: draw the EER diagram in MySQL Workbench
---   File > New Model > File > Import > Reverse Engineer MySQL Create Script... > pick this file > Execute
---   (it only reads the file, it does not touch any database),
--- or to compare it with a live database (Database > Synchronize Model / Schema Inspector).
+-- USE IT TO:
+--   1. Install the database from scratch without PHP (what the delivery package expects): run this file, then
+--      app/Database/Seeds/demo_data.sql. See "Instalación solo con los scripts" in README.md. The last statements
+--      fill `migrations`, so a later `php spark migrate` knows every table already exists and only runs the
+--      migrations added after this file was generated.
+--   2. Draw the EER diagram in MySQL Workbench:
+--      File > New Model > File > Import > Reverse Engineer MySQL Create Script... > pick this file > Execute
+--      (it only reads the file, it does not touch any database).
+--   3. Compare it with a live database (Database > Synchronize Model / Schema Inspector).
 --
--- IT IS NOT THE SOURCE OF TRUTH: the migrations are. To create the application's database run
--- php spark migrate; do not build it from this file, because CodeIgniter's migrations table would
--- not know the tables already exist. Nothing here drops or replaces anything: every statement is
--- CREATE ... IF NOT EXISTS.
+-- The migrations remain the source of truth: with PHP available, `php spark migrate` builds the same schema. Nothing
+-- here drops or replaces anything: every table is CREATE TABLE IF NOT EXISTS and every migration row INSERT IGNORE,
+-- so running it again over a database already created changes nothing.
 --
--- REGENERATE IT whenever a migration changes (see .docs/base_de_datos/MODELO_DE_DATOS.md).
+-- REGENERATE IT whenever a migration changes (see .docs/base_de_datos/MODELO_DE_DATOS.md, section 9).
 
 CREATE DATABASE IF NOT EXISTS `inmogestion2026` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE `inmogestion2026`;
@@ -323,3 +328,54 @@ CREATE TABLE IF NOT EXISTS `property_images` (
   CONSTRAINT `chk_property_images_size` CHECK ((`size_bytes` between 1 and 5242880))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `owner_payout_accounts` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned NOT NULL,
+  `bank_name` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `account_holder` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `cbu` char(22) COLLATE utf8mb4_general_ci NOT NULL,
+  `alias` varchar(30) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_owner_payout_accounts_user_id` (`user_id`),
+  CONSTRAINT `fk_owner_payout_accounts_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_owner_payout_accounts_alias` CHECK (((`alias` is null) or (`alias` regexp '^[A-Za-z0-9.-]{6,20}$'))),
+  CONSTRAINT `chk_owner_payout_accounts_bank_name` CHECK ((char_length(trim(`bank_name`)) > 0)),
+  CONSTRAINT `chk_owner_payout_accounts_cbu` CHECK ((`cbu` regexp '^[0-9]{22}$')),
+  CONSTRAINT `chk_owner_payout_accounts_holder` CHECK ((char_length(trim(`account_holder`)) > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `migrations` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `version` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `class` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `group` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `namespace` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `time` int NOT NULL,
+  `batch` int unsigned NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+-- Migrations already applied by this schema (CodeIgniter reads them before running `php spark migrate`).
+INSERT IGNORE INTO `migrations` VALUES (1,'2026-11-06-100100','App\\Database\\Migrations\\CreateRolesTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (2,'2026-11-06-100200','App\\Database\\Migrations\\CreateUsersTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (3,'2026-11-06-100300','App\\Database\\Migrations\\CreatePasswordResetsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (4,'2026-11-06-100400','App\\Database\\Migrations\\CreatePropertiesTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (5,'2026-11-06-100500','App\\Database\\Migrations\\CreateContractsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (6,'2026-11-06-100600','App\\Database\\Migrations\\CreateInstallmentsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (7,'2026-11-06-100700','App\\Database\\Migrations\\CreatePaymentsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (8,'2026-11-06-100800','App\\Database\\Migrations\\CreatePaymentReceiptsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (9,'2026-11-06-100900','App\\Database\\Migrations\\CreateSettlementsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (10,'2026-11-06-101000','App\\Database\\Migrations\\CreateSettlementInstallmentsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (11,'2026-11-06-101100','App\\Database\\Migrations\\CreateNotificationsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (12,'2026-11-17-200000','App\\Database\\Migrations\\AddApprovalToProperties','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (13,'2026-11-17-210000','App\\Database\\Migrations\\CreateRentalRequestsTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (14,'2026-11-18-220000','App\\Database\\Migrations\\CreatePropertyImagesTable','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (15,'2026-11-27-160000','App\\Database\\Migrations\\ExpandNotificationTypes','default','App',1796083200,1);
+INSERT IGNORE INTO `migrations` VALUES (16,'2026-12-01-100000','App\\Database\\Migrations\\CreateOwnerPayoutAccountsTable','default','App',1796083200,1);

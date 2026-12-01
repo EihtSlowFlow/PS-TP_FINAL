@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Filters\AuthFilter;
+use App\Models\OwnerPayoutAccountModel;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\RedirectResponse;
 
@@ -17,6 +18,10 @@ class ProfileController extends BaseController
     public const PASSWORD_VALIDATION_MESSAGE   = 'Revisá los campos marcados antes de cambiar tu contraseña.';
     public const CURRENT_PASSWORD_ERROR       = 'La contraseña actual ingresada no es correcta.';
     public const PASSWORD_REUSE_ERROR         = 'La nueva contraseña debe ser distinta de la contraseña actual.';
+    public const PAYOUT_UPDATED_MESSAGE       = 'Tus datos de cobro se guardaron correctamente.';
+    public const PAYOUT_VALIDATION_MESSAGE    = 'Revisá los campos marcados: tus datos de cobro no se modificaron.';
+    public const PAYOUT_SAVE_ERROR_MESSAGE    = 'No pudimos guardar tus datos de cobro por un error interno. No se modificaron. Intentá nuevamente.';
+    public const PAYOUT_OWNER_ONLY_MESSAGE    = 'Solo un propietario puede cargar datos de cobro.';
 
     /**
      * Shows only the profile information that the owner or tenant is allowed to see.
@@ -29,12 +34,17 @@ class ProfileController extends BaseController
             return $this->redirectToLogin();
         }
 
+        $isOwner = (string) $user['role_name'] === UserModel::ROLE_OWNER;
+
         return view('profile/show', array_merge($this->panelContext(
             pageTitle: 'Mi perfil',
             breadcrumb: 'Mi perfil',
             activeMenu: 'perfil'
         ), [
-            'profile' => [
+            // HU-35: only an owner has (and sees) the payout account section.
+            'isOwner'       => $isOwner,
+            'payoutAccount' => $isOwner ? model(OwnerPayoutAccountModel::class)->findForOwner((int) $user['id']) : null,
+            'profile'       => [
                 'first_name'      => (string) $user['first_name'],
                 'last_name'       => (string) $user['last_name'],
                 'document_number' => (string) $user['document_number'],
@@ -178,6 +188,62 @@ class ProfileController extends BaseController
 
         return redirect()->to('/perfil')
             ->with('success', self::PASSWORD_UPDATED_MESSAGE);
+    }
+
+    /**
+     * Creates or replaces the bank account where the owner receives their settlements (HU-35 Scenarios 1 and 2).
+     *
+     * Changing it redirects money, so it requires the current password, like the password change of HU-06. When any
+     * field is invalid or the password is wrong nothing is stored and the saved account stays as it was. The bank data
+     * is never logged.
+     */
+    public function updatePayoutAccount(): RedirectResponse
+    {
+        $user = $this->currentUser();
+
+        if ($user === null) {
+            return $this->redirectToLogin();
+        }
+
+        if ((string) $user['role_name'] !== UserModel::ROLE_OWNER) {
+            return redirect()->to('/perfil')->with('error', self::PAYOUT_OWNER_ONLY_MESSAGE);
+        }
+
+        $password = $this->request->getPost('payout_current_password');
+        $password = is_string($password) ? $password : '';
+        $data     = OwnerPayoutAccountModel::normalize([
+            'bank_name'      => $this->request->getPost('bank_name'),
+            'account_holder' => $this->request->getPost('account_holder'),
+            'cbu'            => $this->request->getPost('cbu'),
+            'alias'          => $this->request->getPost('alias'),
+        ]);
+
+        // The password never goes back to the form nor to the session.
+        service('superglobals')->unsetPost('payout_current_password');
+
+        $errors = OwnerPayoutAccountModel::validateAccount($data);
+
+        if ($password === '') {
+            $errors['payout_current_password'] = 'Ingresá tu contraseña actual para confirmar el cambio.';
+        } elseif (strlen($password) > 255 || ! password_verify($password, (string) $user['password_hash'])) {
+            $errors['payout_current_password'] = self::CURRENT_PASSWORD_ERROR;
+        }
+
+        if ($errors !== []) {
+            return redirect()->to('/perfil#datos-cobro')
+                ->withInput()
+                ->with('errors', $errors)
+                ->with('error', self::PAYOUT_VALIDATION_MESSAGE);
+        }
+
+        if (! model(OwnerPayoutAccountModel::class)->saveForOwner((int) $user['id'], $data)) {
+            return redirect()->to('/perfil#datos-cobro')
+                ->withInput()
+                ->with('error', self::PAYOUT_SAVE_ERROR_MESSAGE);
+        }
+
+        return redirect()->to('/perfil#datos-cobro')
+            ->with('success', self::PAYOUT_UPDATED_MESSAGE);
     }
 
     /**

@@ -394,7 +394,8 @@ class SettlementModel extends Model
 
     /**
      * Finds one settlement with everything its detail screen shows (HU-20): the owner and their contact data, the
-     * contract, the property and the tenant. Returns null when it does not exist.
+     * owner's payout account (HU-35, `payout_*`, null when not loaded), the contract, the property and the tenant.
+     * Returns null when it does not exist.
      *
      * @return array<string, mixed>|null
      */
@@ -415,12 +416,16 @@ class SettlementModel extends Model
                 . 'properties.address AS property_address, properties.city AS property_city, '
                 . 'properties.type AS property_type, properties.rooms AS property_rooms, '
                 . 'tenant.first_name AS tenant_first_name, tenant.last_name AS tenant_last_name, '
-                . 'tenant.document_number AS tenant_document_number'
+                . 'tenant.document_number AS tenant_document_number, '
+                // The owner's payout account (HU-35), null when they have not loaded it.
+                . 'payout.bank_name AS payout_bank_name, payout.account_holder AS payout_account_holder, '
+                . 'payout.cbu AS payout_cbu, payout.alias AS payout_alias'
             )
             ->join('users AS owner', 'owner.id = settlements.owner_id')
             ->join('contracts', 'contracts.id = settlements.contract_id')
             ->join('properties', 'properties.id = contracts.property_id')
             ->join('users AS tenant', 'tenant.id = contracts.tenant_id')
+            ->join('owner_payout_accounts AS payout', 'payout.user_id = settlements.owner_id', 'left')
             ->where('settlements.id', $id)
             ->get()
             ->getRowArray();
@@ -558,19 +563,62 @@ class SettlementModel extends Model
     }
 
     /**
-     * The periods ("YYYY-MM-01") that have at least one settlement, newest first, for the period filter.
+     * The periods ("YYYY-MM-01") that have at least one settlement, newest first, for the period filter. Optionally
+     * only those of one owner (HU-21).
      *
      * @return list<string>
      */
-    public function periodsWithSettlements(): array
+    public function periodsWithSettlements(?int $ownerId = null): array
     {
-        return array_map(
-            'strval',
-            array_column(
-                $this->builder()->select('period')->distinct()->orderBy('period', 'DESC')->get()->getResultArray(),
-                'period'
-            )
-        );
+        $builder = $this->builder()->select('period')->distinct()->orderBy('period', 'DESC');
+
+        if ($ownerId !== null) {
+            $builder->where('owner_id', $ownerId);
+        }
+
+        return array_map('strval', array_column($builder->get()->getResultArray(), 'period'));
+    }
+
+    /**
+     * The properties of an owner that have at least one settlement, for the property filter of their listing (HU-21).
+     *
+     * @return list<array{id: int, address: string, city: string}>
+     */
+    public function propertiesWithSettlements(int $ownerId): array
+    {
+        $rows = $this->builder()
+            ->select('properties.id, properties.address, properties.city')
+            ->distinct()
+            ->join('contracts', 'contracts.id = settlements.contract_id')
+            ->join('properties', 'properties.id = contracts.property_id')
+            ->where('settlements.owner_id', $ownerId)
+            ->orderBy('properties.address', 'ASC')
+            ->orderBy('properties.id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        return array_map(static fn (array $row): array => [
+            'id'      => (int) $row['id'],
+            'address' => (string) $row['address'],
+            'city'    => (string) $row['city'],
+        ], $rows);
+    }
+
+    /**
+     * Finds one settlement of the given owner with everything its receipt shows (HU-21). Returns null when it does not
+     * exist or belongs to another owner, so the caller cannot tell one case from the other.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findForOwner(int $settlementId, int $ownerId): ?array
+    {
+        $settlement = $this->findDetail($settlementId);
+
+        if ($settlement === null || $ownerId <= 0 || (int) $settlement['owner_id'] !== $ownerId) {
+            return null;
+        }
+
+        return $settlement;
     }
 
     /**
@@ -780,9 +828,9 @@ class SettlementModel extends Model
 
     /**
      * The settlements with their owner and property, limited by the listing filters: owner name, DNI or property
-     * address (`q`), status and period.
+     * address (`q`), status and period, and for the owner's own listing (HU-21) the owner and one of their properties.
      *
-     * @param array{q?: string, status?: string, period?: string} $filters
+     * @param array{q?: string, status?: string, period?: string, owner_id?: int, property_id?: int} $filters
      */
     private function listingBuilder(array $filters): BaseBuilder
     {
@@ -790,6 +838,15 @@ class SettlementModel extends Model
             ->join('users AS owner', 'owner.id = settlements.owner_id')
             ->join('contracts', 'contracts.id = settlements.contract_id')
             ->join('properties', 'properties.id = contracts.property_id');
+
+        // HU-21: an owner only ever sees their own settlements, optionally of one of their properties.
+        if (isset($filters['owner_id'])) {
+            $builder->where('settlements.owner_id', (int) $filters['owner_id']);
+        }
+
+        if (isset($filters['property_id'])) {
+            $builder->where('contracts.property_id', (int) $filters['property_id']);
+        }
 
         if (isset($filters['status']) && array_key_exists($filters['status'], self::STATUS_LABELS)) {
             $builder->where('settlements.status', $filters['status']);

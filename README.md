@@ -30,6 +30,22 @@ Las pruebas de integridad (`composer test`) usan una base vacía y descartable d
 
 El diagrama, el modelo relacional, las decisiones, el esquema en SQL y los datos de prueba para MySQL Workbench están en [`.docs/base_de_datos/`](.docs/base_de_datos/MODELO_DE_DATOS.md).
 
+### Instalación solo con los scripts (sin `php spark migrate`)
+
+Es el camino del comprimido de entrega: la base se crea con dos archivos SQL, sin migraciones ni seeders. Sirve MySQL Workbench o el cliente `mysql`.
+
+1. Copiar `.env.example` a `.env` y completar `database.default.*` con el usuario y la clave de MySQL. La aplicación lo necesita para conectarse.
+2. Crear la base y las tablas con [`.docs/base_de_datos/inmogestion_schema.sql`](.docs/base_de_datos/inmogestion_schema.sql). Crea la base `inmogestion2026`, sus 14 tablas y la tabla `migrations` de CodeIgniter, ya completa: si después alguien corre `php spark migrate`, solo se ejecutan las migraciones nuevas.
+   - Workbench: `File > Open SQL Script...`, elegir el archivo y ejecutarlo (rayo).
+   - Consola (cmd): `mysql -u root -p < .docs\base_de_datos\inmogestion_schema.sql`
+3. Elegir la clave de los usuarios de demostración y obtener su hash: `php -r "echo password_hash('ClaveDemo2026!', PASSWORD_BCRYPT), PHP_EOL;"`
+4. Cargar los datos de demostración de [`app/Database/Seeds/demo_data.sql`](app/Database/Seeds/demo_data.sql), con el hash del paso 3 definido antes:
+   - Workbench: seleccionar el esquema `inmogestion2026` (doble clic), abrir el archivo, agregar al principio `SET @demo_password_hash = '<hash del paso 3>';` y ejecutarlo.
+   - Consola (cmd): `mysql -u root -p inmogestion2026 -e "SET @demo_password_hash = '<hash del paso 3>'; SOURCE app/Database/Seeds/demo_data.sql;"`
+5. Iniciar sesión con cualquier cuenta de demostración (por ejemplo `admin.demo@example.com` o `owner1.demo@example.com`) y la clave del paso 3. Las cuentas por rol están en la [sección 8 del modelo de datos](.docs/base_de_datos/MODELO_DE_DATOS.md#8-datos-de-prueba).
+
+Sin el paso 3, los usuarios de demostración quedan con una clave inutilizable y nadie puede ingresar. Ejecutar el esquema otra vez no cambia nada. Cargar los datos dos veces falla por las claves únicas: para recargarlos, el encabezado de `demo_data.sql` trae las sentencias de limpieza, que borran todos los datos de la base.
+
 ## Alcance y módulos principales
 - Seguridad y autenticación (BCRYPT, filtros de sesión/rol). 
 - ABMC de usuarios, inmuebles, contratos y pagos. 

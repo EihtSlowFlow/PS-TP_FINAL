@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Libraries\LateFeeCalculator;
 use App\Models\ContractModel;
 use App\Models\InstallmentModel;
+use App\Models\OwnerPayoutAccountModel;
 use App\Models\PaymentModel;
 
 /**
@@ -51,6 +52,8 @@ class DashboardController extends BaseController
                 'expiringContracts'       => model(ContractModel::class)->findExpiringSoon($ownerId),
                 'expiringContractBaseUrl' => 'propietario/contratos',
                 'isOwnerExpiringView'     => true,
+                // HU-35 Scenario 4: remind the owner to load the account where the settlements are transferred.
+                'payoutAccountMissing'    => model(OwnerPayoutAccountModel::class)->findForOwner($ownerId) === null,
             ]
         );
     }

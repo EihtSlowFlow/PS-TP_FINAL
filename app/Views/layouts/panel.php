@@ -123,6 +123,10 @@ $recentNotifications     = is_array($recentNotifications ?? null) ? $recentNotif
                     <a href="<?= esc(site_url('propietario/contratos')) ?>" class="sidebar-link<?= $activeMenu === 'propietario-contratos' ? ' is-active' : '' ?>">
                         <span>Mis contratos</span>
                     </a>
+                    <?php /* HU-21: the owner's own settlements and receipts. */ ?>
+                    <a href="<?= esc(site_url('propietario/liquidaciones')) ?>" class="sidebar-link<?= $activeMenu === 'propietario-liquidaciones' ? ' is-active' : '' ?>">
+                        <span>Liquidaciones</span>
+                    </a>
                     <a href="<?= esc(site_url('perfil')) ?>" class="sidebar-link<?= $activeMenu === 'perfil' ? ' is-active' : '' ?>">
                         <span>Mi perfil</span>
                     </a>
