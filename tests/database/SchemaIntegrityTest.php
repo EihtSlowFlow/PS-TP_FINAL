@@ -40,7 +40,7 @@ final class SchemaIntegrityTest extends CIUnitTestCase
         $expected = [
             'roles', 'users', 'password_resets', 'properties', 'contracts', 'installments',
             'payments', 'payment_receipts', 'settlements', 'settlement_installments', 'notifications',
-            'rental_requests',
+            'rental_requests', 'property_images', 'owner_payout_accounts',
         ];
 
         foreach ($expected as $table) {
@@ -339,6 +339,60 @@ final class SchemaIntegrityTest extends CIUnitTestCase
         $this->db->table('settlement_installments')->insert(['settlement_id' => $second, 'installment_id' => $installmentId]);
     }
 
+    // ------------------------------------------------------------------
+    // Owner payout accounts (HU-35)
+    // ------------------------------------------------------------------
+
+    public function testValidPayoutAccountIsStored(): void
+    {
+        $ownerId = $this->newUser('owner', 'owner@example.com', '55555555');
+
+        $this->newPayoutAccount($ownerId, ['alias' => null]);
+        $this->newPayoutAccount($this->newUser('owner', 'owner2@example.com', '55555556'), ['alias' => 'CASA.SOL-RIO']);
+
+        $this->assertSame(2, $this->db->table('owner_payout_accounts')->countAllResults());
+    }
+
+    public function testOwnerHasAtMostOnePayoutAccount(): void
+    {
+        $ownerId = $this->newUser('owner', 'owner@example.com', '55555555');
+        $this->newPayoutAccount($ownerId);
+
+        $this->expectException(DatabaseException::class);
+
+        $this->newPayoutAccount($ownerId, ['cbu' => '2850590940090418135201']);
+    }
+
+    public function testPayoutAccountRequiresAnExistingUser(): void
+    {
+        $this->expectException(DatabaseException::class);
+
+        $this->newPayoutAccount(999999);
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     */
+    #[DataProvider('provideInvalidPayoutAccounts')]
+    public function testPayoutAccountRejectsInvalidValues(array $overrides): void
+    {
+        $ownerId = $this->newUser('owner', 'owner@example.com', '55555555');
+
+        $this->expectException(DatabaseException::class);
+
+        $this->newPayoutAccount($ownerId, $overrides);
+    }
+
+    public static function provideInvalidPayoutAccounts(): iterable
+    {
+        yield 'CBU with 21 digits'  => [['cbu' => '011059952000000123456']];
+        yield 'CBU with letters'    => [['cbu' => '01105995200000012345AB']];
+        yield 'alias too short'     => [['alias' => 'ABCDE']];
+        yield 'alias with a space'  => [['alias' => 'CASA SOL']];
+        yield 'blank bank'          => [['bank_name' => '   ']];
+        yield 'blank holder'        => [['account_holder' => '']];
+    }
+
     public function testNotificationReferenceIsAllOrNothing(): void
     {
         $userId = $this->newUser('tenant', 'tenant@example.com', '77777777');
@@ -429,6 +483,7 @@ final class SchemaIntegrityTest extends CIUnitTestCase
         $expected = [
             'users' => 10, 'properties' => 10, 'contracts' => 6, 'installments' => 24, 'payments' => 19,
             'settlements' => 15, 'settlement_installments' => 15, 'notifications' => 7, 'rental_requests' => 3,
+            'owner_payout_accounts' => 2,
         ];
 
         foreach ($expected as $table => $count) {
@@ -556,6 +611,22 @@ final class SchemaIntegrityTest extends CIUnitTestCase
             'commission_percentage' => '10.00',
             'commission_amount'     => '25000.00',
             'net_amount'            => '225000.00',
+        ]);
+
+        return (int) $this->db->insertID();
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     */
+    private function newPayoutAccount(int $ownerId, array $overrides = []): int
+    {
+        $this->db->table('owner_payout_accounts')->insert($overrides + [
+            'user_id'        => $ownerId,
+            'bank_name'      => 'Banco Galicia',
+            'account_holder' => 'Ricardo Sosa',
+            'cbu'            => '0070182230004018291042',
+            'alias'          => 'RICARDO.SOSA',
         ]);
 
         return (int) $this->db->insertID();

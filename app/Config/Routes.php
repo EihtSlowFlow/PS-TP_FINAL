@@ -109,6 +109,9 @@ $routes->group('propietario', ['filter' => ['auth', 'role:owner']], static funct
     $routes->post('inmuebles/baja/(:id)', 'PropertyController::ownerDeactivate/$1');
     $routes->get('contratos', 'ContractController::ownerIndex');
     $routes->get('contratos/(:id)', 'ContractController::ownerShow/$1');
+    // The owner's own settlements and the printable receipt of the transferred ones (HU-21)
+    $routes->get('liquidaciones', 'SettlementController::ownerIndex');
+    $routes->get('liquidaciones/(:id)/recibo', 'SettlementController::ownerReceipt/$1');
 });
 
 // Tenant portal routes (HU-01, HU-16, HU-18, HU-30, HU-34)
@@ -136,6 +139,9 @@ $routes->group('perfil', ['filter' => ['auth', 'role:owner,tenant']], static fun
     $routes->post('contacto', 'ProfileController::updateContact');
     $routes->post('contrasena', 'ProfileController::changePassword');
 });
+
+// The owner's payout account, where the settlements are transferred (HU-35). Owner only: a tenant never has one.
+$routes->post('perfil/datos-cobro', 'ProfileController::updatePayoutAccount', ['filter' => ['auth', 'role:owner']]);
 
 // In-app notifications center and read-state actions for every authenticated role (HU-22)
 $routes->group('notificaciones', ['filter' => 'auth'], static function (RouteCollection $routes): void {

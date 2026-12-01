@@ -1,0 +1,226 @@
+/*
+ * Printable settlement receipt (HU-21, screen PRO-04b). A plain white sheet without textures nor gradients, like the
+ * other printable views; on paper only the sheet is printed. Uses only tokens from tokens.css.
+ */
+.receipt-page {
+    margin: 0;
+    padding: 1rem;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.receipt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-width: 210mm;
+    margin: 0 auto 1rem;
+}
+
+.receipt-back {
+    color: var(--primary-text);
+    font-weight: 600;
+}
+
+.receipt-print-btn {
+    padding: 0.6rem 1.1rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.receipt-print-btn:hover {
+    background: var(--primary-hover);
+}
+
+.receipt-print-btn:focus-visible,
+.receipt-back:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.receipt-sheet {
+    box-sizing: border-box;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 2rem;
+    border: 1px solid var(--border-default);
+    background: var(--surface);
+}
+
+.receipt-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--heading);
+}
+
+.receipt-header p {
+    margin: 0;
+}
+
+.receipt-header-right {
+    text-align: right;
+}
+
+.receipt-brand {
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.receipt-muted {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.receipt-code {
+    color: var(--heading);
+    font-weight: 700;
+}
+
+.receipt-status {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--success-text);
+    border-radius: 999px;
+    color: var(--success-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.receipt-title {
+    margin: 1.25rem 0 1rem;
+    color: var(--heading);
+    font-size: 1.15rem;
+}
+
+.receipt-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.receipt-data {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.35rem 0.75rem;
+    margin: 0;
+}
+
+.receipt-data dt {
+    color: var(--text-muted);
+}
+
+.receipt-data dd {
+    margin: 0;
+    color: var(--heading);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.receipt-mono {
+    font-variant-numeric: tabular-nums;
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.receipt-table th,
+.receipt-table td {
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid var(--border-default);
+    text-align: left;
+    vertical-align: top;
+}
+
+.receipt-table th {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+}
+
+.receipt-table .receipt-amount {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.receipt-subtotal td {
+    font-weight: 600;
+}
+
+.receipt-total td {
+    border-top: 2px solid var(--heading);
+    border-bottom: 0;
+    color: var(--heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.receipt-footer {
+    margin-top: 2rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.receipt-footer p {
+    margin: 0.2rem 0;
+}
+
+@media (max-width: 640px) {
+    .receipt-page {
+        padding: 0.5rem;
+    }
+
+    .receipt-sheet {
+        padding: 1rem;
+    }
+
+    .receipt-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .receipt-header-right {
+        text-align: left;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm 15mm;
+    }
+
+    .receipt-page {
+        padding: 0;
+        background: #FFFFFF;
+        color: #000000;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .receipt-sheet {
+        max-width: none;
+        padding: 0;
+        border: 0;
+    }
+}

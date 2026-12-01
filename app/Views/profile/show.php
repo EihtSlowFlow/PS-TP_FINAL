@@ -11,6 +11,8 @@
  *     address: mixed,
  *     role_label: string
  * } $profile
+ * @var bool                      $isOwner       Whether the "Datos de cobro" section is shown (HU-35)
+ * @var array<string, mixed>|null $payoutAccount The owner's saved payout account, if any (HU-35)
  */
 $errors = session()->getFlashdata('errors');
 if (! is_array($errors)) {
@@ -211,6 +213,10 @@ $this->extend('layouts/panel');
                     </footer>
                 </form>
             </section>
+
+            <?php if ($isOwner ?? false): ?>
+                <?= $this->include('profile/_payout_account') ?>
+            <?php endif; ?>
 
             <aside class="profile-admin-note">
                 <strong>¿Necesitás cambiar datos de titularidad o DNI?</strong>

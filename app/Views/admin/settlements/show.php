@@ -9,6 +9,7 @@
  */
 use App\Models\ContractModel;
 use App\Models\InstallmentModel;
+use App\Models\OwnerPayoutAccountModel;
 use App\Models\PropertyModel;
 use App\Models\SettlementModel;
 
@@ -36,6 +37,8 @@ $periodLabel  = InstallmentModel::labelForPeriod((string) $settlement['period'])
 $ownerName    = trim((string) $settlement['owner_first_name'] . ' ' . (string) $settlement['owner_last_name']);
 $tenantName   = trim((string) $settlement['tenant_first_name'] . ' ' . (string) $settlement['tenant_last_name']);
 $generatedOn  = ! empty($settlement['created_at']) ? substr((string) $settlement['created_at'], 0, 10) : null;
+// HU-35: where to transfer. A missing account is only a warning; it does not block the transfer.
+$hasPayoutAccount = ! empty($settlement['payout_cbu']);
 
 $this->extend('layouts/panel');
 ?>
@@ -190,6 +193,32 @@ $this->extend('layouts/panel');
                                     Cargá los datos de la transferencia bancaria hecha a <strong><?= esc($ownerName) ?></strong> para cerrar la liquidación.
                                 </p>
                             </div>
+
+                            <?php if ($hasPayoutAccount): ?>
+                                <dl class="payout-summary payout-summary-compact" id="settlement-payout-account" aria-label="Cuenta de cobro del propietario">
+                                    <div>
+                                        <dt>Banco</dt>
+                                        <dd><?= esc((string) $settlement['payout_bank_name']) ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Titular</dt>
+                                        <dd><?= esc((string) $settlement['payout_account_holder']) ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Alias</dt>
+                                        <dd class="mono-cell"><?= esc((string) ($settlement['payout_alias'] ?? '') !== '' ? (string) $settlement['payout_alias'] : '—') ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt>CBU</dt>
+                                        <dd class="mono-cell"><?= esc(OwnerPayoutAccountModel::formatCbu((string) $settlement['payout_cbu'])) ?></dd>
+                                    </div>
+                                </dl>
+                            <?php else: ?>
+                                <div class="profile-warning-notice" role="note" id="settlement-payout-missing">
+                                    <strong>Sin cuenta de cobro cargada</strong>
+                                    <span>El propietario todavía no cargó su cuenta bancaria en «Mi perfil». Podés registrar la transferencia igual si la acordaron por otro medio.</span>
+                                </div>
+                            <?php endif; ?>
 
                             <div class="form-field">
                                 <label for="transferred_at" class="form-label">Fecha de la transferencia <span class="required-mark" aria-hidden="true">*</span></label>

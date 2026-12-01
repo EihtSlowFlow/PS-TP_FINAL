@@ -1,6 +1,6 @@
 # Registro de tiempos por issue — InmoGestión 2026
 
-> Última actualización: 24/11/2026. Acá queda asentado cuánto se tardó en hacer cada issue. Es el complemento de los handoffs ([`exec-plans/`](exec-plans/)): el handoff cuenta **qué** se hizo y este registro **cuánto tiempo** llevó.
+> Última actualización: 01/12/2026. Acá queda asentado cuánto se tardó en hacer cada issue. Es el complemento de los handoffs ([`exec-plans/`](exec-plans/)): el handoff cuenta **qué** se hizo y este registro **cuánto tiempo** llevó.
 >
 > Alcance: tiempo de desarrollo de una persona trabajando con asistencia de IA, desde que se pide el issue hasta su commit. No incluye reuniones, la lectura previa de otros integrantes ni la revisión del pull request.
 
@@ -48,7 +48,8 @@
 | [#48](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/48) | HU-23 | Alertas de vencimiento de cuotas | EihtSlowFlow (con Antigravity) | 3 | 27/11 16:21 | 27/11 16:29 | **8 min** | 8 min | Medido (sin pausas de más de 10 min) |
 | [#49](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/49) | HU-24 | Alertas de vencimiento de contratos | EihtSlowFlow (con Antigravity) | 3 | 27/11 17:33 | 27/11 17:56 | **9 min** | 23 min | Medido (pausa de 14 min entre 17:37 y 17:51 descontada) |
 | [#45](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/45) | HU-20 | Registro de transferencia a propietarios | LauPerisse (con Claude Code) | 3 | 30/11 09:58 | 30/11 11:25 | **1 h 27 min** | 1 h 27 min | Medido (sin pausas de más de 10 min; incluye la suite completa, 1 h 09 min en un solo proceso) |
-| **Total registrado** | | | | **121** | | | **19 h 56 min** | **23 h 11 min** | |
+| [#60](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/60), [#46](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/46) y [#71](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/71) (pasos 1 a 4) | HU-35 y HU-21 | Datos de cobro del propietario; consulta de liquidaciones y recibos del propietario; esquema, datos de demo e instalación solo con scripts (#71). Se hicieron juntos en una rama: el tiempo es conjunto | LauPerisse (con Claude Code) | 8 (2 + 3 + 3) | 01/12 07:05 | 01/12 08:55 | **1 h 50 min** | 1 h 50 min | Medido (sin pausas de más de 10 min; incluye la suite completa, 1 h 10 min en un solo proceso) |
+| **Total registrado** | | | | **129** | | | **21 h 46 min** | **25 h 01 min** | |
 
 Sin registro de tiempo (los hizo otro integrante; que cada responsable complete su fila con el método de la [sección 3](#3-cómo-registrar-el-tiempo-de-cada-issue-de-ahora-en-adelante)):
 

@@ -12,6 +12,7 @@
 $this->extend('layouts/panel');
 ?>
 <?php $this->section('content') ?>
+            <?= $this->include('partials/payout_account_missing_alert') ?>
             <?= $this->include('partials/expiring_contracts_alert') ?>
 
             <section class="panel-card" aria-labelledby="panel-heading">

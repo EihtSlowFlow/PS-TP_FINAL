@@ -21,10 +21,10 @@
 
 | Archivo | Para qué sirve |
 |---|---|
-| [`app/Database/Migrations/`](../../app/Database/Migrations/) | Crean las 12 tablas, en orden de dependencias. Es lo que usa `php spark migrate` |
+| [`app/Database/Migrations/`](../../app/Database/Migrations/) | Crean las 14 tablas, en orden de dependencias. Es lo que usa `php spark migrate` |
 | [`app/Database/Seeds/DatabaseSeeder.php`](../../app/Database/Seeds/DatabaseSeeder.php) | Datos base: los cuatro roles y el administrador inicial (clave desde `.env`) |
 | [`app/Database/Seeds/DemoSeeder.php`](../../app/Database/Seeds/DemoSeeder.php) y [`demo_data.sql`](../../app/Database/Seeds/demo_data.sql) | Datos de prueba. El seeder ejecuta el mismo SQL que se puede correr a mano en Workbench |
-| [`inmogestion_schema.sql`](inmogestion_schema.sql) | Esquema completo en SQL, para Workbench (diagrama EER y comparación con la base real) |
+| [`inmogestion_schema.sql`](inmogestion_schema.sql) | Esquema completo en SQL, con la tabla `migrations` ya cargada: instala la base sin `spark migrate` (comprimido de entrega) y sirve en Workbench para el diagrama EER y la comparación con la base real |
 | [`tests/database/SchemaIntegrityTest.php`](../../tests/database/SchemaIntegrityTest.php) | Pruebas de integridad: unicidad, claves foráneas y datos inválidos |
 | [`.env.example`](../../.env.example) | Variables de entorno de la base y de los seeders, sin valores reales |
 
@@ -57,6 +57,7 @@ erDiagram
     settlements ||--|{ settlement_installments : "incluye"
     installments ||--o| settlement_installments : "se liquida una sola vez"
     users ||--o{ notifications : "recibe"
+    users ||--o| owner_payout_accounts : "cobra en (HU-35)"
 
     roles {
         int id PK
@@ -162,6 +163,14 @@ erDiagram
         int reference_id "sin FK (polimorfica)"
         datetime read_at
     }
+    owner_payout_accounts {
+        int id PK
+        int user_id FK, UK
+        string bank_name
+        string account_holder
+        string cbu "22 digitos"
+        string alias
+    }
 ```
 
 Todas las tablas tienen además `created_at` y `updated_at`. El diagrama muestra solo claves y campos principales; el detalle completo está en el [modelo relacional](#3-modelo-relacional) y en [`inmogestion_schema.sql`](inmogestion_schema.sql).
@@ -207,6 +216,8 @@ settlements(id PK, owner_id FK→users, contract_id FK→contracts, period, gros
 settlement_installments(id PK, settlement_id FK→settlements, installment_id FK→installments UK)
 
 notifications(id PK, user_id FK→users, type, message, reference_type?, reference_id?, read_at?)
+
+owner_payout_accounts(id PK, user_id FK→users UK, bank_name, account_holder, cbu, alias?)
 
 rental_requests(id PK, property_id FK→properties, tenant_id FK→users, desired_start_date, desired_months,
                 contact_phone, message?, status, rejection_reason?, resolved_by? FK→users, resolved_at?,
@@ -259,6 +270,7 @@ Los valores se guardan en inglés; las etiquetas en español las pone la aplicac
 | Referencia de una notificación completa o vacía | `CHECK` sobre `reference_type` y `reference_id` |
 | Nombre de archivo de comprobante único | Único en `payment_receipts.stored_name` |
 | Foto de inmueble de 1 byte a 5 MB, con nombre de archivo único | `CHECK (size_bytes BETWEEN 1 AND 5242880)` y único en `property_images.stored_name` |
+| Una sola cuenta de cobro por propietario; CBU de exactamente 22 dígitos, alias de 6 a 20 letras, números, puntos o guiones, banco y titular no vacíos (HU-35) | Único en `owner_payout_accounts.user_id` y `CHECK` con `REGEXP` en `owner_payout_accounts` |
 | Token de recuperación único (HU-03b) | Único en `password_resets.token_hash` (solo se guarda el hash) |
 
 **Lo que valida la aplicación** (la base no puede o no debe):
@@ -324,6 +336,7 @@ Otras decisiones tomadas al diseñar:
 | HU-32, HU-33 | `properties`, `users` |
 | Fotos de los inmuebles (HU-07, HU-28, HU-29, HU-32) | `property_images`, `properties` |
 | HU-34 | `contracts`, `properties`, `users` |
+| HU-35 | `owner_payout_accounts`, `users` (y se muestra en el detalle de `settlements`, HU-20) |
 
 ---
 
@@ -357,7 +370,7 @@ SELECT user_id, COUNT(*) AS sin_leer FROM notifications WHERE read_at IS NULL GR
 
 ### Crear la base desde el esquema
 
-No se recomienda. Hay que usar `php spark migrate`: si las tablas se crean desde el `.sql`, la tabla `migrations` de CodeIgniter no lo sabe y la siguiente migración falla porque las tablas ya existen. El `.sql` usa `CREATE TABLE IF NOT EXISTS`, así que ejecutarlo sobre una base ya migrada no cambia nada.
+Es el camino del comprimido de entrega (issue #71), paso a paso en la sección «Instalación solo con los scripts» del [`README.md`](../../README.md). El `.sql` crea también la tabla `migrations` de CodeIgniter con todas las migraciones que ya incluye, así que un `php spark migrate` posterior solo corre las nuevas. Usa `CREATE TABLE IF NOT EXISTS` e `INSERT IGNORE`, así que ejecutarlo sobre una base ya migrada no cambia nada. Con PHP disponible, `php spark migrate` sigue siendo la fuente de verdad.
 
 ---
 
@@ -374,6 +387,7 @@ No se recomienda. Hay que usar `php spark migrate`: si las tablas se crean desde
 | `payments` | 19 | 16 aprobados, 1 pendiente de validación y 2 rechazados con motivo |
 | `settlements` | 15 | 12 transferidas y 3 pendientes de transferencia |
 | `notifications` | 7 | Leídas y sin leer, para administrador, propietario e inquilinos |
+| `owner_payout_accounts` | 2 | Cuentas de cobro de María Gómez (con alias) y Jorge Sosa (sin alias). Inversiones del Sur SA no tiene, para ver la advertencia de HU-35 |
 
 ### Cuentas de prueba por rol (para HU-01 y siguientes)
 
@@ -413,10 +427,17 @@ php spark db:seed DemoSeeder
 [`inmogestion_schema.sql`](inmogestion_schema.sql) es una copia: **hay que regenerarla cada vez que cambie una migración**. Con la base ya migrada:
 
 ```bash
-mysqldump -u USUARIO -p --no-data --compact --no-tablespaces --set-gtid-purged=OFF inmogestion2026 roles users password_resets properties contracts installments payments payment_receipts settlements settlement_installments notifications rental_requests property_images > esquema_crudo.sql
+mysqldump -u USUARIO -p --no-data --compact --no-tablespaces --set-gtid-purged=OFF inmogestion2026 roles users password_resets properties contracts installments payments payment_receipts settlements settlement_installments notifications rental_requests property_images owner_payout_accounts migrations > esquema_crudo.sql
+mysqldump -u USUARIO -p --no-create-info --compact --skip-extended-insert --no-tablespaces --set-gtid-purged=OFF inmogestion2026 migrations > migraciones.sql
 ```
 
-Después, reemplazar en el archivo generado `CREATE TABLE ` por `CREATE TABLE IF NOT EXISTS `, y pegar delante el encabezado del archivo actual (incluidas las sentencias `CREATE DATABASE IF NOT EXISTS` y `USE`). Las tablas van en ese orden para respetar las dependencias. Si el cliente avisa de un error de autenticación con `caching_sha2_password`, agregar `--get-server-public-key`.
+Después:
+
+1. En `esquema_crudo.sql`, reemplazar `CREATE TABLE ` por `CREATE TABLE IF NOT EXISTS `, borrar los `AUTO_INCREMENT=N` de las tablas, y cambiar cada `regexp_like(columna,_utf8mb4'patrón')` por `(columna regexp 'patrón')` (la columna sigue entre acentos graves), porque MariaDB no tiene `regexp_like`.
+2. En `migraciones.sql`, reemplazar `INSERT INTO` por `INSERT IGNORE INTO`.
+3. Armar el archivo con el encabezado actual (incluidas las sentencias `CREATE DATABASE IF NOT EXISTS` y `USE`), después `esquema_crudo.sql` y al final `migraciones.sql`.
+
+Las tablas van en ese orden para respetar las dependencias. Si el cliente avisa de un error de autenticación con `caching_sha2_password`, agregar `--get-server-public-key`. Para comprobarlo: ejecutarlo sobre una base vacía, ejecutarlo otra vez, cargar `demo_data.sql` y correr `php spark migrate:status`, que debe mostrar todas las migraciones aplicadas.
 
 ---
 

@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\InstallmentModel;
+use App\Models\OwnerPayoutAccountModel;
 use App\Models\SettlementModel;
 use CodeIgniter\HTTP\RedirectResponse;
 
@@ -14,6 +15,9 @@ use CodeIgniter\HTTP\RedirectResponse;
  *
  * The employee does not get this screen: the analysis (section 3) leaves open which administrator functions the
  * employee may use, and settlements move money, so they stay with the administrator until that is decided.
+ *
+ * The owner gets a read-only view of their own settlements and the printable receipt of the transferred ones
+ * (HU-21, `ownerIndex()` and `ownerReceipt()`, behind `role:owner`).
  */
 class SettlementController extends BaseController
 {
@@ -40,6 +44,9 @@ class SettlementController extends BaseController
     public const INVALID_QUERY_MESSAGE         = 'Ingresá un término de búsqueda válido, de hasta 100 caracteres.';
     public const INVALID_STATUS_FILTER_MESSAGE = 'Seleccioná un estado válido.';
     public const INVALID_PERIOD_FILTER_MESSAGE = 'Seleccioná un período válido.';
+    public const INVALID_PROPERTY_FILTER_MESSAGE    = 'Seleccioná uno de tus inmuebles.';
+    public const OWNER_SETTLEMENT_NOT_FOUND_MESSAGE = 'La liquidación solicitada no existe o no es tuya.';
+    public const RECEIPT_NOT_AVAILABLE_MESSAGE      = 'El recibo solo se emite cuando la liquidación fue transferida. Esta todavía está «Pendiente de transferencia».';
 
     /** Settlements shown per page in the listing. */
     public const SETTLEMENTS_PER_PAGE = 20;
@@ -147,6 +154,106 @@ class SettlementController extends BaseController
                 ->with('errors', $result['errors']),
             default => redirect()->to($back)->withInput()->with('error', self::TRANSFER_SAVE_ERROR_MESSAGE),
         };
+    }
+
+    /**
+     * Renders the owner's screen PRO-04a "Liquidaciones" (HU-21 Scenario 1): only their own settlements, with the
+     * gross, the commission (percentage and amount), the net, the transfer date and operation number and the status,
+     * filtered by status, period and property, plus what was already credited and what is still pending transfer.
+     */
+    public function ownerIndex(): string
+    {
+        $ownerId = (int) session()->get('user_id');
+        $model   = model(SettlementModel::class);
+
+        [$filters, $filterErrors, $page] = $this->listingFilters();
+        // The owner's listing has no free-text search: everything in it is already theirs.
+        unset($filters['q'], $filterErrors['q']);
+
+        $properties = $model->propertiesWithSettlements($ownerId);
+        $property   = $this->request->getGet('property');
+
+        if ($property !== null && $property !== '') {
+            $propertyIds = array_column($properties, 'id');
+
+            if (is_string($property) && preg_match('/^[1-9][0-9]{0,9}$/', $property) === 1
+                && in_array((int) $property, $propertyIds, true)
+            ) {
+                $filters['property_id'] = (int) $property;
+            } else {
+                $filterErrors['property'] = self::INVALID_PROPERTY_FILTER_MESSAGE;
+            }
+        }
+
+        $filters['owner_id'] = $ownerId;
+
+        $pagination  = $model->paginateForListing(self::SETTLEMENTS_PER_PAGE, $page, $filters);
+        $summary     = $model->summarizeListing($filters);
+        $pending     = $summary[SettlementModel::STATUS_PENDING_TRANSFER];
+        $transferred = $summary[SettlementModel::STATUS_TRANSFERRED];
+
+        $periods = $model->periodsWithSettlements($ownerId);
+
+        if (isset($filters['period']) && ! in_array($filters['period'], $periods, true)) {
+            $periods[] = $filters['period'];
+            rsort($periods);
+        }
+
+        $payoutAccount = model(OwnerPayoutAccountModel::class)->findForOwner($ownerId);
+
+        return view('owner/settlements/index', array_merge($this->panelContext(
+            pageTitle: 'Liquidaciones',
+            breadcrumb: 'Liquidaciones',
+            activeMenu: 'propietario-liquidaciones'
+        ), [
+            'settlements'  => $pagination['items'],
+            'pagination'   => $pagination,
+            'filters'      => [
+                'status'   => $filters['status'] ?? '',
+                'period'   => isset($filters['period']) ? substr($filters['period'], 0, 7) : '',
+                'property' => isset($filters['property_id']) ? (string) $filters['property_id'] : '',
+            ],
+            'filterErrors'         => $filterErrors,
+            'periods'              => $periods,
+            'properties'           => $properties,
+            'pending'              => $pending,
+            'transferred'          => $transferred,
+            'totals'               => [
+                'count'      => $pending['count'] + $transferred['count'],
+                'gross'      => self::sum([$pending['gross'], $transferred['gross']]),
+                'commission' => self::sum([$pending['commission'], $transferred['commission']]),
+                'net'        => self::sum([$pending['net'], $transferred['net']]),
+            ],
+            'payoutAccount'        => $payoutAccount,
+            'payoutAccountMissing' => $payoutAccount === null,
+        ]));
+    }
+
+    /**
+     * Renders the printable receipt PRO-04b of one of the owner's settlements (HU-21 Scenarios 2 and 3). It is only
+     * issued for a transferred settlement; a settlement of another owner is answered exactly like one that does not
+     * exist, so its existence is not revealed.
+     */
+    public function ownerReceipt(int|string $settlementId): RedirectResponse|string
+    {
+        $ownerId    = (int) session()->get('user_id');
+        $model      = model(SettlementModel::class);
+        $settlement = $model->findForOwner((int) $settlementId, $ownerId);
+        $back       = site_url('propietario/liquidaciones');
+
+        if ($settlement === null) {
+            return redirect()->to($back)->with('error', self::OWNER_SETTLEMENT_NOT_FOUND_MESSAGE);
+        }
+
+        if ((string) $settlement['status'] !== SettlementModel::STATUS_TRANSFERRED) {
+            return redirect()->to($back)->with('error', self::RECEIPT_NOT_AVAILABLE_MESSAGE);
+        }
+
+        return view('owner/settlements/receipt', [
+            'settlement'   => $settlement,
+            'installments' => $model->findSettledInstallments((int) $settlement['id']),
+            'issuedOn'     => InstallmentModel::today(),
+        ]);
     }
 
     /**

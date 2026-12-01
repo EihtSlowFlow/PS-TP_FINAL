@@ -3,7 +3,8 @@
 -- WHAT IT LOADS: 10 users (1 admin, 1 employee, 3 owners, 4 tenants, 1 deactivated), 10 properties
 -- (one soft-deleted, one pending approval, one rejected), 6 contracts (4 in force, 1 finished, 1 rescinded), 24 installments in
 -- every state, 19 payments (approved, pending and rejected), 15 settlements (12 transferred,
--- 3 pending), 7 notifications and 3 rental requests (pending, rejected and cancelled). All emails end in @example.com.
+-- 3 pending), 7 notifications, 3 rental requests (pending, rejected and cancelled) and 2 owner payout accounts
+-- (the third owner has none). All emails end in @example.com.
 -- Dates are relative to the day it is loaded (installments of the last 6 months, a contract
 -- expiring in 45 days, overdue installments with their late fee), so it never goes stale.
 -- Payment receipts (payment_receipts) are not loaded: they need real files in
@@ -27,6 +28,8 @@
 -- the database, not only the demo rows. (In CodeIgniter use `php spark migrate:refresh` instead.)
 --   SET FOREIGN_KEY_CHECKS = 0;
 --   TRUNCATE TABLE notifications;
+--   TRUNCATE TABLE owner_payout_accounts;
+--   TRUNCATE TABLE property_images;
 --   TRUNCATE TABLE settlement_installments;
 --   TRUNCATE TABLE settlements;
 --   TRUNCATE TABLE rental_requests;
@@ -89,6 +92,12 @@ SET @tenant2 = (SELECT id FROM users WHERE email = 'tenant2.demo@example.com');
 SET @tenant3 = (SELECT id FROM users WHERE email = 'tenant3.demo@example.com');
 SET @tenant4 = (SELECT id FROM users WHERE email = 'tenant4.demo@example.com');
 SET @former = (SELECT id FROM users WHERE email = 'former.tenant.demo@example.com');
+
+-- Payout accounts of the owners (HU-35). The third owner has none, so the administrator sees the warning
+-- "Sin cuenta de cobro cargada" in their pending settlements and the owner sees the reminder in their panel.
+INSERT INTO owner_payout_accounts (user_id, bank_name, account_holder, cbu, alias, created_at, updated_at) VALUES
+(@owner1, 'Banco de la Nación Argentina', 'María Gómez', '0110599520000001234567', 'MARIA.GOMEZ.NACION', NOW(), NOW()),
+(@owner2, 'Banco Galicia', 'Jorge Sosa', '0070182230004018291042', NULL, NOW(), NOW());
 
 -- Properties (one at a time so LAST_INSERT_ID() is reliable)
 INSERT INTO properties (owner_id, address, city, type, rooms, surface, included_services, base_rent, description, status, created_at, updated_at)
@@ -243,7 +252,8 @@ SELECT c.owner_id, c.id, i.period, i.base_amount, c.commission_percentage,
        IF(i.period <= @m3, 'transferred', 'pending_transfer'),
        IF(i.period <= @m3, DATE_ADD(DATE_ADD(i.period, INTERVAL 1 MONTH), INTERVAL 19 DAY), NULL),
        IF(i.period <= @m3, CONCAT('OP-', DATE_FORMAT(i.period, '%Y%m'), '-', LPAD(c.id, 4, '0')), NULL),
-       NOW(), NOW()
+       -- Generated on the 15th of the month after the period, before the transfer (HU-20 rejects an earlier date).
+       DATE_ADD(DATE_ADD(i.period, INTERVAL 1 MONTH), INTERVAL 14 DAY), NOW()
 FROM installments i
 JOIN contracts c ON c.id = i.contract_id
 WHERE i.status = 'paid' AND i.period <= @m2 AND c.id IN (@c1, @c2, @c3, @c4, @c5, @c6);
