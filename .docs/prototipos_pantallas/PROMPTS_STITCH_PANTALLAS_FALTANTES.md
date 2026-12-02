@@ -147,7 +147,7 @@ En la pantalla «Usuario: editar», en la tarjeta «Acceso y permisos», pasá e
 - **Modales** (confirmar una baja, cerrar un contrato con fecha y motivo, rechazar un pago): igual que en el archivo principal, se piden como ajuste sobre la pantalla ya generada.
 - **Pantalla de acceso denegado:** HU-01 (escenario 4) pide denegar el acceso, informar que no se está autorizado y **redirigir al panel del usuario**. Es un mensaje sobre el panel, no una pantalla propia.
 - **Pantallas propias del Empleado:** los permisos del Empleado todavía no están definidos (análisis, sección 3), así que por ahora usa las del Administrador.
-- **Mis contratos del inquilino:** ninguna historia lo pide.
+- **Mis contratos del inquilino:** cuando se escribió este archivo ninguna historia lo pedía. Desde la ampliación del 17/11 lo cubre HU-34 (#59), que se implementó sin prototipo (ver la sección «Pantallas de la ampliación del 17/11» del [archivo principal](PROMPTS_STITCH_PROTOTIPOS.md)).
 - **Editar contrato y reporte de contratos:** el análisis menciona modificar contratos y el enunciado de HU-27 habla de "listados de cobranzas, morosidad y contratos", pero ningún escenario define esas pantallas. Si el equipo las quiere, hay que definirlas antes de prototiparlas.
 - **Mensajes de error de formularios y estados vacíos:** son estados de pantallas ya existentes.
 

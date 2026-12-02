@@ -2,7 +2,7 @@
 
 **Un prompt por pantalla.** Son 37 prompts, uno por cada pantalla del sistema: los 37 ya tienen su prototipo en esta carpeta; `AUT-03a` (solicitud de recuperación de contraseña) y `PRO-04a` (liquidaciones del propietario) están en `stitch_inmogesti_n_login_portal/`. Las pantallas que las historias piden y no tenían prompt están en [`PROMPTS_STITCH_PANTALLAS_FALTANTES.md`](PROMPTS_STITCH_PANTALLAS_FALTANTES.md). Cada bloque es **autocontenido** (incluye el estilo, el menú del rol y los datos de ejemplo que necesita), así que se puede pegar solo, sin ningún prompt de base. **Ninguno supera los 2.000 caracteres** (el más largo tiene 1.997; se midió uno por uno, tras pasar al estilo madera y melamina).
 
-Cubren las 28 historias de usuario de `historias_de_usuario/` (HU-01 a HU-27 y HU-03b), usan los tokens de `public/css/tokens.css` (Inter y Fraunces, nogal `#7A4B2A`, café `#3B2A20`, miel `#D9A566`, radios 8/12/16 px) y siguen el formato "admin template" que pidió la cátedra: menú lateral + barra superior + contenido central.
+Cubren las historias de usuario originales de `historias_de_usuario/` (HU-01 a HU-27 y HU-03b; las de la ampliación del 17/11, HU-28 a HU-35, están en [su propia sección](#pantallas-de-la-ampliación-del-1711-hu-28-a-hu-35)), usan los tokens de `public/css/tokens.css` (Inter y Fraunces, nogal `#7A4B2A`, café `#3B2A20`, miel `#D9A566`, radios 8/12/16 px) y siguen el formato "admin template" que pidió la cátedra: menú lateral + barra superior + contenido central.
 
 > **Identidad visual (issue #33).** Los prompts piden el estilo «madera y melamina» (nogal, café, miel y lino) que ya está en el CSS; la fuente de verdad es [`DESIGN.md`](DESIGN.md) y la [guía de estilos](guia_de_estilos.html). Los prototipos que ya están en esta carpeta se generaron con el estilo anterior (índigo): **quedan como referencia de estructura, no de color**, y no se regeneran. Si se genera una pantalla nueva con Stitch, el prompt ya trae el estilo vigente.
 
@@ -73,6 +73,23 @@ Cubren las 28 historias de usuario de `historias_de_usuario/` (HU-01 a HU-27 y H
 | PRO-03 | Mis contratos | Propietario | HU-11 | `/propietario/mis-contratos` |
 | PRO-04a | Liquidaciones: listado | Propietario | HU-21 | `/propietario/liquidaciones` (prototipo en `stitch_inmogesti_n_login_portal/`) |
 | PRO-04b | Recibo de liquidación (imprimible) | Impresión | HU-21 | a definir |
+
+### Pantallas de la ampliación del 17/11 (HU-28 a HU-35)
+
+Estas historias se agregaron después de generar los prototipos ([#61](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/61)). Sus pantallas se construyeron directamente sobre el estilo de [`DESIGN.md`](DESIGN.md) y de las pantallas vecinas, **sin prompt ni prototipo de Stitch**; la referencia es la vista implementada. Si el equipo quiere prototiparlas, los prompts siguen el formato de este archivo.
+
+| ID | Pantalla | Rol | HU | Ruta | Se apoya en |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| PUB-01 | Página de inicio | Público | HU-28 | `/` | AUT-04 (catálogo) |
+| AUT-05 | Detalle público de inmueble | Público / Inquilino | HU-29 | `/catalogo-inmuebles/:id` | Prototipo en `stitch_inmogesti_n_login_portal/` (ver [pantallas faltantes](PROMPTS_STITCH_PANTALLAS_FALTANTES.md)) |
+| INQ-04a | Solicitar alquiler | Inquilino | HU-30 | `/inquilino/inmuebles/:id/solicitar` | AUT-05 |
+| INQ-04b | Mis solicitudes | Inquilino | HU-30 | `/inquilino/solicitudes` | INQ-03 (mis pagos) |
+| ADM-16a | Solicitudes de alquiler: bandeja | Administrador / Empleado | HU-31 | `/admin/solicitudes` | ADM-11 (pagos: bandeja) |
+| ADM-16b | Solicitud de alquiler: detalle | Administrador / Empleado | HU-31 | `/admin/solicitudes/:id` (aprobar lleva a ADM-07 con `?request_id=`) | ADM-12 (pago: revisión) |
+| PRO-02b | Publicar o corregir un inmueble | Propietario | HU-32 | `/propietario/inmuebles/nuevo` y `/propietario/inmuebles/editar/:id` | ADM-05 (inmueble: nuevo) |
+| ADM-04c | Inmuebles pendientes de aprobación | Administrador / Empleado | HU-33 | `/admin/inmuebles?approval=pending` (aprobar o rechazar con motivo) | ADM-04 (inmuebles: listado) |
+| INQ-05 | Mis contratos (y ficha) | Inquilino | HU-34 | `/inquilino/contratos` y `/inquilino/contratos/:id` | PRO-03 (mis contratos) |
+| COM-01b | Mi perfil: datos de cobro | Propietario | HU-35 | `/perfil#datos-cobro` | COM-01 (mi perfil) |
 
 ---
 
