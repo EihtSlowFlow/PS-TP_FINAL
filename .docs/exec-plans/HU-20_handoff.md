@@ -12,13 +12,13 @@
 | **Historia de usuario / Issue** | HU-20 — Registro de transferencia a propietarios · [#45](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/45) (P2, 3 pts, riesgo medio) |
 | **Sprint / Hito** | Examen final |
 | **Rama** | `feature/hu-20-registro-transferencia-propietario` (base `origin/Sprint-2` en `76ff15d`) |
-| **Último commit** | Sin commit todavía |
-| **Pull Request** | Sin PR |
+| **Último commit** | `c8312a1` |
+| **Pull Request** | [#76](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/76), mergeado en `Sprint-2` el 01/12/2026 |
 | **Fecha de cierre** | 2026-11-30 |
 | **Inicio / Fin** | 2026-11-30 09:58 → 2026-11-30 11:25 |
 | **Tiempo invertido** | 1 h 27 min efectivos · 1 h 27 min de reloj · Medido (sin pausas de más de 10 min; incluye la suite completa, que tardó 1 h 09 min en un solo proceso y durante la que se hizo la prueba manual y la documentación) |
 | **Autor / Agente** | Lautaro Perissé (`LauPerisse`), con Claude Code |
-| **Estado global** | 🟢 Completada (falta commit, pull request y revisión) |
+| **Estado global** | 🟢 Completada y mergeada en `Sprint-2` (llega a `main` con #71) |
 | **Avance estimado** | 100 % |
 
 **Resumen:** se agregaron el listado de liquidaciones (ADM-14a, `/admin/liquidaciones`) y el detalle de cada una (ADM-14b, `/admin/liquidaciones/{id}`), solo para el administrador. Desde el detalle se registra la transferencia bancaria al propietario con fecha y número de operación: la liquidación pasa de «Pendiente de transferencia» a «Transferida», deja de contarse en el saldo pendiente y ya no se puede modificar. La base de datos no cambió: `settlements` ya tenía `status`, `transferred_at` y `operation_number`, con su `CHECK`.
@@ -106,7 +106,7 @@ Referencia: [`.docs/historias_de_usuario/HU-20_registro_transferencia_propietari
 
 | Prioridad | Tarea | Archivos previstos | Skills a cargar |
 |---|---|---|---|
-| 1 | Revisar, hacer commit y abrir el pull request a `Sprint-2` | — | — |
+| 1 | Llevar `Sprint-2` a `main` (#71, paso 5) | — | — |
 | 2 | HU-21 (#46): consulta y recibo del propietario; puede reutilizar `findDetail()` y `findSettledInstallments()` | `app/Controllers/SettlementController.php`, vistas del propietario | ci4-core, ci4-data-layer |
 | 3 | HU-25 (#50): el saldo pendiente sale de `SettlementModel::pendingBalance()` (total o por propietario) | Dashboard | ci4-core |
 | 4 | HU-35 (#60): mostrar los datos de cobro del propietario en el detalle | `app/Views/admin/settlements/show.php` | ci4-data-layer |
@@ -120,4 +120,4 @@ Referencia: [`.docs/historias_de_usuario/HU-20_registro_transferencia_propietari
 
 | Fecha | Autor | Duración | Resumen | Commit / PR |
 |---|---|---|---|---|
-| 2026-11-30 | LauPerisse (con Claude Code) | 1 h 27 min | Listado, detalle y registro de la transferencia; pruebas, prueba manual y documentación | Sin commit |
+| 2026-11-30 | LauPerisse (con Claude Code) | 1 h 27 min | Listado, detalle y registro de la transferencia; pruebas, prueba manual y documentación | `c8312a1` ([#76](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/76)) |

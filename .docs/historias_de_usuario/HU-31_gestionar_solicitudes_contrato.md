@@ -1,6 +1,6 @@
 # HU-31 — Gestionar solicitudes de alquiler y crear el contrato
 
-> **Rol:** Administrador / Empleado · **Alcance:** Cursada (ampliación detectada el 17/11/2026) · **Prioridad:** P1 · **Story Points:** 3 · **Riesgo:** Bajo · **Dependencias:** HU-30 (#55)
+> **Rol:** Administrador / Empleado · **Alcance:** Cursada (ampliación detectada el 17/11/2026) · **Prioridad:** P1 · **Story Points:** 5 · **Riesgo:** Medio · **Dependencias:** HU-30 (#55)
 
 ## Historia de usuario
 
