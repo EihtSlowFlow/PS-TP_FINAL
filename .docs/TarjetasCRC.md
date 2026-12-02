@@ -44,6 +44,48 @@
 
 ---
 
+### 2b. Ampliación del 17/11: portal público, publicación de inmuebles y solicitudes de alquiler
+
+#### Tarjeta CRC: `PortalPublico`
+
+| **PortalPublico** (HU-28, HU-29)                                                                                         |                           |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| **Responsabilidades**                                                                                                    | **Colaboradores**         |
+| • Mostrar la página de inicio y el catálogo a visitantes sin cuenta.                                                     | • `Inmueble`              |
+| • Mostrar el detalle público de un inmueble con sus fotos, sin datos del propietario ni del contrato.                    | • `FotoInmueble`          |
+| • Exponer solo inmuebles activos y aprobados (`approval_status = 'approved'`); un inmueble pendiente o rechazado no existe para el público. | • `SolicitudAlquiler` |
+| • Llevar al visitante a registrarse o iniciar sesión, y al inquilino a solicitar el alquiler.                            |                           |
+
+#### Tarjeta CRC: `FotoInmueble`
+
+| **FotoInmueble**                                                                          |                   |
+| ----------------------------------------------------------------------------------------- | ----------------- |
+| **Responsabilidades**                                                                     | **Colaboradores** |
+| • Guardar las fotos de un inmueble con su orden y la portada.                             | • `Inmueble`      |
+| • Servir una foto solo si el inmueble es público o si quien la pide puede ver el inmueble. | • `PortalPublico` |
+
+#### Tarjeta CRC: `RevisionInmueble`
+
+| **RevisionInmueble** (HU-32, HU-33)                                                                                     |                           |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| **Responsabilidades**                                                                                                   | **Colaboradores**         |
+| • Recibir el inmueble que publica un propietario en estado de revisión `Pendiente` (quién lo cargó queda en `submitted_by`). | • `Inmueble`          |
+| • Permitir que la administración lo apruebe o lo rechace; el rechazo exige un motivo, que ve el propietario.            | • `Usuario` (Propietario y Administrador / Empleado) |
+| • Mantener la revisión independiente del estado comercial (`Disponible`, `Alquilado`) y de la baja lógica.              |                           |
+| • Volver a `Pendiente` cuando el propietario corrige un inmueble rechazado.                                             |                           |
+
+#### Tarjeta CRC: `SolicitudAlquiler`
+
+| **SolicitudAlquiler** (HU-30, HU-31)                                                                                    |                                       |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| **Responsabilidades**                                                                                                   | **Colaboradores**                     |
+| • Registrar el pedido de un inquilino sobre un inmueble disponible y aprobado: fecha de inicio y meses deseados, y un mensaje opcional. | • `Usuario` (Inquilino) |
+| • Admitir una sola solicitud `Pendiente` por inquilino e inmueble; pedirla no reserva el inmueble.                      | • `Inmueble`                          |
+| • Gestionar su estado (`Pendiente`, `Aprobada`, `Rechazada` con motivo, `Cancelada` por el inquilino).                  | • `Contrato`                          |
+| • Precargar el alta del contrato desde la solicitud; al crearse el contrato, la solicitud queda `Aprobada`.             |                                       |
+
+---
+
 ### 3. Módulo Financiero: Cuotas y Moras
 
 #### Tarjeta CRC: `Cuota`
@@ -104,6 +146,17 @@
 | • Calcular el monto bruto, la comisión de la inmobiliaria y el neto a transferir.                   | • `Cuota`                 |
 | • Gestionar el estado de la rendición al propietario (`Pendiente de Transferencia`, `Transferido`). | • `Contrato`              |
 | • Registrar los datos de la transferencia bancaria realizada al propietario.                        | • `Usuario` (Propietario) |
+| • Emitir el recibo imprimible de una liquidación transferida, solo para su propietario.             | • `CuentaCobro`           |
+
+#### Tarjeta CRC: `CuentaCobro`
+
+| **CuentaCobro** (HU-35)                                                                                   |                           |
+| --------------------------------------------------------------------------------------------------------- | ------------------------- |
+| **Responsabilidades**                                                                                     | **Colaboradores**         |
+| • Guardar una sola cuenta por propietario: banco, titular, CBU (22 dígitos) y alias opcional (6 a 20 caracteres). | • `Usuario` (Propietario) |
+| • Exigir la contraseña actual del propietario para cargarla o cambiarla.                                  | • `AuthService`           |
+| • Mostrarse completa solo al propietario y al administrador; en listados, el CBU va enmascarado.          | • `Liquidacion`           |
+| • Avisar al administrador, en una liquidación pendiente, si el propietario no la cargó (sin bloquear la transferencia). |                |
 
 ---
 
