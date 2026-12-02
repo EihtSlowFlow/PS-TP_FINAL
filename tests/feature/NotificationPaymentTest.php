@@ -99,7 +99,7 @@ final class NotificationPaymentTest extends CIUnitTestCase
         // Topbar badge reflects the unread counter for admin and employee, not for owner/tenant.
         foreach ([$adminSession, $employeeSession] as $staffSession) {
             $_SESSION = [];
-            $page     = $this->withSession($staffSession)->get('admin/dashboard');
+            $page     = $this->withSession($staffSession)->get('admin/inmuebles');
             $page->assertStatus(200);
             $page->assertSeeElement('#unread-notifications-badge');
             $page->assertSee('Camila Rojas');

@@ -115,7 +115,7 @@ final class AuthAccessControlTest extends CIUnitTestCase
             'admin sees dashboard, users, properties, contracts and installments' => [
                 'admin', 'admin/dashboard', ['admin/dashboard', 'admin/usuarios', 'admin/inmuebles', 'admin/contratos', 'admin/cuotas/emitir'], ['propietario/dashboard', 'inquilino/estado-cuenta'],
             ],
-            'employee sees dashboard, properties, contracts and installments but not users' => [
+            'employee sees the dashboard, properties, contracts and installments but not users' => [
                 'employee', 'admin/dashboard', ['admin/dashboard', 'admin/inmuebles', 'admin/contratos', 'admin/cuotas/emitir'], ['admin/usuarios', 'propietario/dashboard'],
             ],
             'owner sees dashboard, properties and contracts' => [
@@ -268,7 +268,7 @@ final class AuthAccessControlTest extends CIUnitTestCase
         $this->assertSame(RoleFilter::FORBIDDEN_ROLE_MESSAGE, session()->getFlashdata('error'));
     }
 
-    public function testEmployeeSharesAdminDashboardButIsBlockedFromUserManagement(): void
+    public function testEmployeeCanAccessExecutiveDashboardButNotUserManagement(): void
     {
         $employeeId = $this->createTestUser('employee', 'employee.hu01@example.com', 'ClaveSegura2026!', '33555666');
         $session    = [
@@ -283,6 +283,7 @@ final class AuthAccessControlTest extends CIUnitTestCase
         $dashboardResult->assertStatus(200);
         $dashboardResult->assertSee('Panel de control');
 
+        $_SESSION = [];
         $usersResult = $this->withSession($session)->get('admin/usuarios');
         $usersResult->assertRedirectTo('/admin/dashboard');
         $this->assertSame(RoleFilter::FORBIDDEN_ROLE_MESSAGE, session()->getFlashdata('error'));

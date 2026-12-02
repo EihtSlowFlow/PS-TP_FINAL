@@ -1,6 +1,6 @@
 # HU-27 — Generar reportes de recaudación y morosidad
 
-> **Rol:** Administrador · **Alcance:** Final · **Prioridad:** P3 · **Story Points:** 5 · **Riesgo:** Medio · **Dependencias:** HU-25
+> **Rol:** Administrador y Empleado · **Alcance:** Final · **Prioridad:** P3 · **Story Points:** 5 · **Riesgo:** Medio · **Dependencias:** HU-25
 
 ## Historia de usuario
 
@@ -16,7 +16,7 @@ para respaldar auditorías, balances contables y el control operativo.
 
 **Dado** que existen cuotas vencidas,
 
-**cuando** el administrador filtra por rango de fechas o días de atraso,
+**cuando** el Administrador o el Empleado filtran por rango de fechas o días de atraso,
 
 **entonces** el sistema muestra los inquilinos con deuda, el inmueble, las cuotas impagas, los recargos calculados y el teléfono de contacto.
 
@@ -24,17 +24,17 @@ para respaldar auditorías, balances contables y el control operativo.
 
 **Dado** que existen pagos aprobados,
 
-**cuando** el administrador filtra por período,
+**cuando** el Administrador o el Empleado filtran por período,
 
 **entonces** el sistema muestra los pagos cobrados con sus totales.
 
 ### Escenario 3: Imprimir o exportar
 
-**Dado** que el administrador visualiza un reporte,
+**Dado** que el Administrador o el Empleado visualizan un reporte,
 
 **cuando** solicita imprimirlo o exportarlo,
 
-**entonces** el sistema genera una versión limpia, sin elementos de navegación innecesarios.
+**entonces** puede descargar el reporte directamente como PDF o exportar los datos a CSV, y también imprimir una versión limpia, sin elementos de navegación innecesarios.
 
 ### Escenario 4: Sin resultados o filtros inválidos
 
@@ -46,13 +46,13 @@ para respaldar auditorías, balances contables y el control operativo.
 
 ## Reglas de negocio
 
-- Solo el administrador puede generar reportes.
+- Solo el Administrador y el Empleado pueden generar reportes.
 - Los reportes reflejan los datos vigentes al momento de la consulta.
 - Los importes de recargo coinciden con el cálculo de mora del sistema.
 
 ## Definition of Done
 
-- [ ] El administrador puede generar reportes de morosidad y recaudación con filtros.
+- [ ] El Administrador y el Empleado pueden generar reportes de morosidad y recaudación con filtros.
 - [ ] El reporte puede imprimirse o exportarse correctamente.
 - [ ] Se manejan los casos sin resultados y filtros inválidos.
 - [ ] Se verifican los permisos de acceso.

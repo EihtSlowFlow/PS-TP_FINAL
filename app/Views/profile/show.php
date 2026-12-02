@@ -102,7 +102,7 @@ $this->extend('layouts/panel');
                                 name="address"
                                 value="<?= esc($addressValue) ?>"
                                 maxlength="255"
-                                autocomplete="street-address"
+                                autocomplete="address-line1"
                                 class="form-control<?= isset($errors['address']) ? ' is-invalid' : '' ?>"
                                 aria-invalid="<?= isset($errors['address']) ? 'true' : 'false' ?>"
                                 <?php if (isset($errors['address'])): ?>aria-describedby="address-error"<?php endif; ?>

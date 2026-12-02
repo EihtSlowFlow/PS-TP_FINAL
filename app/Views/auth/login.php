@@ -282,7 +282,7 @@ $flashWarning = session()->getFlashdata('warning');
                         <a href="<?= esc(site_url('catalogo-inmuebles')) ?>">Explorar propiedades disponibles</a>
                     </p>
 
-                    <div class="roles-summary-box" aria-label="Roles del sistema">
+                    <div class="roles-summary-box" role="group" aria-label="Roles del sistema">
                         <p class="roles-summary-title">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"/>

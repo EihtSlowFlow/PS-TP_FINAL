@@ -107,6 +107,9 @@ $recentNotifications     = is_array($recentNotifications ?? null) ? $recentNotif
                     <a href="<?= esc(site_url('admin/pagos/historial')) ?>" class="sidebar-link<?= $activeMenu === 'pagos-historial' ? ' is-active' : '' ?>">
                         <span>Historial</span>
                     </a>
+                    <a href="<?= esc(site_url('admin/reportes/morosidad')) ?>" class="sidebar-link<?= $activeMenu === 'reportes' ? ' is-active' : '' ?>">
+                        <span>Reportes</span>
+                    </a>
                     <?php if ($userRole === 'admin'): ?>
                         <?php /* HU-19: settlements move money, so only the administrator sees them. */ ?>
                         <a href="<?= esc(site_url('admin/liquidaciones')) ?>" class="sidebar-link<?= $activeMenu === 'liquidaciones' ? ' is-active' : '' ?>">

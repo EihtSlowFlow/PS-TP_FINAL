@@ -617,6 +617,187 @@ summary:focus-visible,
     margin-bottom: 1.5rem;
 }
 
+.executive-insights-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.9fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.executive-insights-grid .panel-card {
+    min-width: 0;
+}
+
+.executive-chart-bars {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.65rem;
+    min-height: 11rem;
+}
+
+.executive-chart-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+}
+
+.executive-chart-value,
+.executive-chart-label {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.executive-chart-track {
+    display: flex;
+    width: min(100%, 2.5rem);
+    height: 7rem;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+}
+
+.executive-chart-bar {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+}
+
+.executive-chart-column.is-current .executive-chart-bar {
+    background: var(--success);
+}
+
+.executive-chart-column.is-current .executive-chart-label {
+    color: var(--heading);
+    font-weight: 700;
+}
+
+.executive-alert-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.executive-alert-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.executive-alert-item:first-child {
+    padding-top: 0;
+}
+
+.executive-alert-item:last-child {
+    border-bottom: 0;
+}
+
+.executive-alert-item > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.executive-alert-more {
+    display: inline-block;
+    margin-top: 0.9rem;
+}
+
+.executive-empty-state {
+    padding: 1.5rem 1rem;
+}
+
+.owner-dashboard-section {
+    margin-bottom: 1.5rem;
+}
+
+.owner-dashboard-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.owner-property-status-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.owner-property-status-counts strong {
+    color: var(--heading);
+    font-size: 1rem;
+}
+
+.owner-property-status-bar {
+    display: flex;
+    width: 100%;
+    height: 0.5rem;
+    margin-top: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-muted);
+}
+
+.owner-property-status-rented {
+    background: var(--primary);
+}
+
+.owner-property-status-available {
+    background: var(--success);
+}
+
+.owner-property-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.owner-property-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.owner-property-item:first-child {
+    padding-top: 0;
+}
+
+.owner-property-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.owner-property-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.owner-property-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .kpi-card {
     background: var(--surface);
     border: 1px solid var(--border-default);
@@ -656,6 +837,33 @@ summary:focus-visible,
 .kpi-note-info { color: var(--info-text); }
 .kpi-note-warning { color: var(--warning-text); }
 .kpi-note-primary { color: var(--primary-text); }
+
+.kpi-progress {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    accent-color: var(--primary);
+}
+
+.kpi-progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--primary-soft);
+}
+
+.kpi-progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: var(--primary);
+}
+
+.kpi-progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: var(--primary);
+}
 
 .kpi-icon {
     width: 2.75rem;
@@ -2194,6 +2402,10 @@ select.form-control {
     .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .executive-insights-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 900px) {
@@ -2293,6 +2505,12 @@ select.form-control {
         font-size: 1.4rem;
     }
 
+    .owner-dashboard-section-header,
+    .owner-property-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
     .page-header .btn {
         width: 100%;
     }
@@ -2301,6 +2519,11 @@ select.form-control {
 /* --------------------------------------------------------------------------
  * Print (settlement receipt, delinquency report): no chrome, no textures, no shadows.
  * ------------------------------------------------------------------------ */
+.report-print-brand,
+.report-print-footer {
+    display: none;
+}
+
 @media print {
     .panel-sidebar,
     .panel-topbar,
@@ -2323,6 +2546,57 @@ select.form-control {
     .kpi-card {
         border-bottom-width: 1px;
         box-shadow: none;
+    }
+
+    .report-print-brand,
+    .report-print-footer {
+        display: block;
+        color: var(--text-main);
+    }
+
+    .report-print-brand {
+        border-bottom: 1px solid var(--border-default);
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .report-brand-lockup {
+        align-items: center;
+        display: flex;
+        font-family: var(--font-display);
+        gap: 0.5rem;
+    }
+
+    .report-brand-icon {
+        align-items: center;
+        background: var(--accent);
+        border-radius: 6px;
+        color: var(--on-accent);
+        display: inline-flex;
+        height: 1.75rem;
+        justify-content: center;
+        width: 1.75rem;
+    }
+
+    .report-print-brand h2,
+    .report-print-brand p {
+        margin: 0.25rem 0;
+    }
+
+    .report-print-footer {
+        border-top: 1px solid var(--border-default);
+        font-size: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.5rem;
+    }
+
+    .report-filters,
+    .report-print-brand + .report-filters {
+        display: none !important;
+    }
+
+    .table-responsive {
+        overflow: visible;
     }
 }
 
