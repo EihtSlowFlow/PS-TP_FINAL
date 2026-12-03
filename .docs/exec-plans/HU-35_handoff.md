@@ -12,13 +12,13 @@
 | **Historia de usuario / Issue** | HU-35 — Datos de cobro del propietario · [#60](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/60) (P2, 2 pts, riesgo bajo) |
 | **Sprint / Hito** | Examen final |
 | **Rama** | `feature/hu-35-21-datos-cobro-y-liquidaciones-propietario` (base `origin/Sprint-2` en `5e1177b`), junto con HU-21 (#46) y parte de #71 |
-| **Último commit** | Ver el pull request |
-| **Pull Request** | Ver el pull request a `Sprint-2` de la rama |
+| **Último commit** | `29eae6e` |
+| **Pull Request** | [#77](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/77), mergeado en `Sprint-2` el 01/12/2026 |
 | **Fecha de cierre** | 2026-12-01 |
 | **Inicio / Fin** | 2026-12-01 07:05 → 2026-12-01 08:55 (sesión conjunta con HU-21 y #71) |
 | **Tiempo invertido** | Conjunto con HU-21 y #71; ver [`../REGISTRO_DE_TIEMPOS.md`](../REGISTRO_DE_TIEMPOS.md) |
 | **Autor / Agente** | Lautaro Perissé (`LauPerisse`), con Claude Code |
-| **Estado global** | 🟢 Completada (falta la revisión del pull request) |
+| **Estado global** | 🟢 Completada y mergeada en `Sprint-2` (llega a `main` con #71) |
 | **Avance estimado** | 100 % |
 
 **Resumen:** el propietario carga en «Mi perfil» la cuenta donde recibe sus liquidaciones (banco, titular, CBU y alias opcional), confirmando con su contraseña actual. El administrador la ve en el detalle de cada liquidación pendiente (HU-20) o recibe la advertencia «Sin cuenta de cobro cargada», que no bloquea la transferencia. El propietario sin cuenta ve un aviso en su panel y en su listado de liquidaciones. Nueva tabla `owner_payout_accounts`.
@@ -90,7 +90,7 @@ Referencia: [`.docs/historias_de_usuario/HU-35_datos_cobro_propietario.md`](../h
 | Lint PHP | `php -l` sobre los archivos tocados | ✅ Sin errores |
 | Pruebas nuevas | `phpunit tests/feature/OwnerPayoutAccountTest.php tests/feature/OwnerSettlementsTest.php` | ✅ 40 pruebas, 315 aserciones (con HU-21) |
 | Integridad | `phpunit tests/database/SchemaIntegrityTest.php` | ✅ 45 pruebas, 72 aserciones |
-| Suite completa | Ver el pull request y el handoff de HU-21 | ✅ OK: 1009 pruebas, 8528 aserciones, 0 fallas (1 h 09 min 50 s, MySQL 8.4) |
+| Suite completa | `php -d extension=gd vendor/bin/phpunit --no-coverage` (ver el handoff de HU-21) | ✅ OK: 1009 pruebas, 8528 aserciones, 0 fallas (1 h 09 min 50 s, MySQL 8.4) |
 | Prueba manual | MySQL 8.4 descartable con el esquema y los datos de demo, `php spark serve` | ✅ El propietario sin cuenta (Inversiones del Sur SA) ve el aviso en el panel y en «Liquidaciones». En «Mi perfil», un CBU de 12 dígitos mostró el error junto al campo, conservó lo escrito y vació la contraseña; con 22 dígitos separados por espacios guardó `03400123 45678901234567` y el alias en mayúsculas. El administrador ve banco, titular, alias y CBU en la liquidación #8. Consola sin errores; a 375 px el detalle no desborda |
 
 ---
@@ -108,7 +108,7 @@ Referencia: [`.docs/historias_de_usuario/HU-35_datos_cobro_propietario.md`](../h
 
 | Prioridad | Tarea | Archivos previstos |
 |---|---|---|
-| 1 | Revisar y mergear el pull request a `Sprint-2` | — |
+| 1 | Llevar `Sprint-2` a `main` (#71, paso 5) | — |
 | 2 | HU-26 (#51): el panel del propietario puede reutilizar `partials/payout_account_missing_alert` y `OwnerPayoutAccountModel::findForOwner()` | Dashboard del propietario |
 
 ---
@@ -117,4 +117,4 @@ Referencia: [`.docs/historias_de_usuario/HU-35_datos_cobro_propietario.md`](../h
 
 | Fecha | Autor | Duración | Resumen | Commit / PR |
 |---|---|---|---|---|
-| 2026-12-01 | LauPerisse (con Claude Code) | Conjunta con HU-21 y #71 | Migración, modelo, perfil, detalle de la liquidación, avisos, pruebas, prueba manual y documentación | Ver el pull request |
+| 2026-12-01 | LauPerisse (con Claude Code) | Conjunta con HU-21 y #71 | Migración, modelo, perfil, detalle de la liquidación, avisos, pruebas, prueba manual y documentación | `29eae6e` ([#77](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/77)) |

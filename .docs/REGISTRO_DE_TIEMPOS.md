@@ -38,7 +38,7 @@
 | [#33](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/33) | — | Refactor de las pantallas: identidad visual (madera y melamina) | LauPerisse (con Claude Code) | 5 | 17/11 08:32 | 17/11 10:23 | **44 min** | 45 min | Medido (implementación) y reconstruido (localhost, commit y PR; [pull request #43](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/43)) |
 | [#57](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/57) y [#58](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/58) | HU-32 y HU-33 | Publicar un inmueble propio (propietario) y aprobar o rechazar los publicados (administración). Se hicieron juntos en una rama: el tiempo es conjunto | LauPerisse (con Claude Code) | 8 (5 + 3) | 17/11 19:34 | 17/11 20:12 | **38 min** | 38 min | Medido (implementación y verificación, 36 min) y reconstruido por el registro de la sesión (commit, push y [pull request #63](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/63), 2 min) |
 | [#55](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/55) | HU-30 | Solicitar el alquiler de un inmueble (inquilino) | Antigravity | 5 | 17/11 20:36 | 17/11 21:02 | **26 min** | 26 min | Medido |
-| [#56](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/56) | HU-31 | Gestionar solicitudes de alquiler y crear el contrato | Antigravity | 3 | 17/11 21:34 | 17/11 21:49 | **15 min** | 15 min | Medido |
+| [#56](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/56) | HU-31 | Gestionar solicitudes de alquiler y crear el contrato | Antigravity | 5 | 17/11 21:34 | 17/11 21:49 | **15 min** | 15 min | Medido |
 | [#53](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/53) | HU-28 | Página de inicio pública | Antigravity | 3 | 17/11 22:49 | 17/11 23:10 | **21 min** | 21 min | Medido |
 | [#54](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/54) | HU-29 | Detalle público de un inmueble | joaquincorbalan (Antigravity + Gemini) | 3 | 17/11 23:35 | 18/11 00:35 | **1 h 00 min** | 1 h 00 min | Medido |
 | [#59](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/59) | HU-34 | Consultar mis contratos (inquilino) | joaquincorbalan (con Claude Code) | 3 | 18/11 08:39 | 18/11 09:14 | **34 min** | 35 min | Reconstruido por el registro de la sesión (sección 4), sin pausas de más de 10 min |
@@ -53,7 +53,7 @@
 | [#51](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/51) | HU-26 | Panel resumen del propietario | joaquincorbalan (Copilot SDK en VS Code) | 3 | 01/12 15:54 | 01/12 16:03 | **9 min** | 9 min | Medido (horarios informados por el usuario; sin pausas reportadas) |
 | — | HU-27 | Reportes de recaudación y morosidad | joaquincorbalan (Copilot SDK en VS Code) | 5 | 01/12 16:34 | 01/12 17:21 | **37 min** | 47 min | Medido (horarios informados por el usuario; pausa de 10 min descontada) |
 | [#61](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/61) (bloques C y D) | — | Documentación de la ampliación del 17/11: `README.md` de historias con HU-28 a HU-35 y sus issues, contraste de HU-19 a HU-27 con #44 a #52, tarjetas CRC, glosario y mapa de pantallas. El issue es de los tres, por bloques | LauPerisse (con Claude Code) | — | 02/12 10:31 | 02/12 10:40 | **9 min** | 9 min | Medido (sin pausas de más de 10 min) |
-| **Total registrado** | | | | **150** | | | **23 h 59 min** | **27 h 24 min** | |
+| **Total registrado** | | | | **152** | | | **23 h 59 min** | **27 h 24 min** | |
 
 Sin registro de tiempo (los hizo otro integrante; que cada responsable complete su fila con el método de la [sección 3](#3-cómo-registrar-el-tiempo-de-cada-issue-de-ahora-en-adelante)):
 
