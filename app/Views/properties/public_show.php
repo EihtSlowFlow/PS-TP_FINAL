@@ -162,7 +162,7 @@ $waMessage = rawurlencode('Hola, quisiera consultar por el inmueble en ' . $prop
 
         <!-- Lateral Column / Action Card -->
         <aside class="property-detail-sidebar">
-            <div class="panel-card property-action-card" aria-labelledby="interest-heading">
+            <section class="panel-card property-action-card" aria-labelledby="interest-heading">
                 <div class="property-action-header">
                     <h2 id="interest-heading" class="property-action-title">¿Te interesa este lugar?</h2>
                     <span class="badge-pill badge-property-available">Disponible</span>
@@ -224,7 +224,7 @@ $waMessage = rawurlencode('Hola, quisiera consultar por el inmueble en ' . $prop
                 <div class="property-action-separator" aria-hidden="true"></div>
 
                 <a href="<?= esc($catalogBackUrl) ?>" class="btn btn-secondary w-full" id="btn-back-catalog">Volver al catálogo</a>
-            </div>
+            </section>
         </aside>
     </div>
 </div>

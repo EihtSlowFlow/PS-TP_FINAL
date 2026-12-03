@@ -338,7 +338,7 @@ final class SettlementTransferTest extends CIUnitTestCase
             ->assertSee('href="' . site_url(self::LIST_URL) . '"');
 
         $_SESSION = [];
-        $this->withSession($employeeSession)->get('admin/dashboard')
+        $this->withSession($employeeSession)->get('admin/inmuebles')
             ->assertDontSee('href="' . site_url(self::LIST_URL) . '"');
     }
 

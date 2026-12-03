@@ -141,6 +141,7 @@ $this->extend('layouts/panel');
                                         class="form-control<?= isset($errors['method']) ? ' is-invalid' : '' ?>"
                                         aria-invalid="<?= isset($errors['method']) ? 'true' : 'false' ?>"
                                         required<?= $disabledAttr ?>>
+                                    <option value="" disabled<?= $selectedMethod === '' ? ' selected' : '' ?>>Seleccioná un medio de pago</option>
                                     <?php foreach ($methods as $key => $label): ?>
                                         <option value="<?= esc($key) ?>"<?= $selectedMethod === $key ? ' selected' : '' ?>>
                                             <?= esc($label) ?>

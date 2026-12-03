@@ -7,31 +7,55 @@ use App\Models\ContractModel;
 use App\Models\InstallmentModel;
 use App\Models\OwnerPayoutAccountModel;
 use App\Models\PaymentModel;
+use App\Models\PropertyModel;
+use App\Models\SettlementModel;
 
 /**
- * Provides the role-specific landing views required by HU-01 until the full feature
- * stories (HU-15, HU-25, HU-26) replace these placeholders.
+ * Provides the executive and role-specific dashboards and the tenant account page.
  */
 class DashboardController extends BaseController
 {
     /**
-     * Landing panel for 'admin' and 'employee' roles (/admin/dashboard).
+     * Executive dashboard for administrators (/admin/dashboard).
      */
     public function adminDashboard(): string
     {
-        return $this->renderPanel(
-            pageTitle: 'Panel de control',
-            breadcrumb: 'Dashboard',
-            activeMenu: 'dashboard',
-            heading: 'Panel de control',
-            subtitle: 'Resumen operativo de administración inmobiliaria.',
-            allowedNote: 'Sección habilitada para los roles Administrador y Empleado.',
-            extraData: [
-                'expiringContracts'       => model(ContractModel::class)->findExpiringSoon(),
-                'expiringContractBaseUrl' => 'admin/contratos',
-                'isOwnerExpiringView'     => false,
-            ]
-        );
+        $today = InstallmentModel::today();
+        $panelContext = $this->panelContext('Panel de control', 'Dashboard', 'dashboard');
+        $paymentModel = model(PaymentModel::class);
+        $installmentModel = model(InstallmentModel::class);
+        $propertyCounts = model(PropertyModel::class)->getStatusCounts();
+        $activeProperties = $propertyCounts['total'];
+        $rentedProperties = $propertyCounts[PropertyModel::STATUS_RENTED];
+        $occupation = $activeProperties > 0
+            ? (int) round(($rentedProperties * 100) / $activeProperties)
+            : 0;
+
+        $collected = $paymentModel->approvedCollectedInMonth($today);
+        $collectionHistory = $paymentModel->approvedCollectionsByMonth($today);
+        $morosity = $installmentModel->executiveMorositySummary($today);
+        $pendingSettlement = model(SettlementModel::class)->pendingBalance();
+        $expiringContracts = model(ContractModel::class)->findExpiringSoon();
+
+        return view('dashboard/executive', array_merge($panelContext, [
+            'occupation' => [
+                'percentage' => $occupation,
+                'rented' => $rentedProperties,
+                'active' => $activeProperties,
+            ],
+            'collected' => $collected,
+            'collectionHistory' => $collectionHistory,
+            'morosity' => $morosity,
+            'pendingSettlement' => $pendingSettlement,
+            'pendingPayments' => $paymentModel->findPendingValidationQueue(3),
+            'overdueInstallments' => $installmentModel->findOverdueForDashboard(5, $today),
+            'monthLabel' => InstallmentModel::MONTH_NAMES[(int) substr($today, 5, 2)]
+                . ' ' . substr($today, 0, 4),
+            'today' => $today,
+            'expiringContracts' => $expiringContracts,
+            'expiringContractBaseUrl' => 'admin/contratos',
+            'isOwnerExpiringView' => false,
+        ]));
     }
 
     /**
@@ -40,22 +64,27 @@ class DashboardController extends BaseController
     public function ownerDashboard(): string
     {
         $ownerId = (int) session()->get('user_id');
+        $today = InstallmentModel::today();
+        $panelContext = $this->panelContext('Dashboard del propietario', 'Dashboard', 'propietario-dashboard');
+        $propertyModel = model(PropertyModel::class);
+        $settlementModel = model(SettlementModel::class);
+        $ownerName = trim((string) $panelContext['userName']);
+        $ownerFirstName = $ownerName !== '' ? explode(' ', $ownerName)[0] : 'Propietario';
 
-        return $this->renderPanel(
-            pageTitle: 'Dashboard del propietario',
-            breadcrumb: 'Dashboard',
-            activeMenu: 'propietario-dashboard',
-            heading: 'Panel del propietario',
-            subtitle: 'Resumen de inmuebles administrados, contratos vigentes y liquidaciones.',
-            allowedNote: 'Sección habilitada para el rol Propietario.',
-            extraData: [
-                'expiringContracts'       => model(ContractModel::class)->findExpiringSoon($ownerId),
-                'expiringContractBaseUrl' => 'propietario/contratos',
-                'isOwnerExpiringView'     => true,
-                // HU-35 Scenario 4: remind the owner to load the account where the settlements are transferred.
-                'payoutAccountMissing'    => model(OwnerPayoutAccountModel::class)->findForOwner($ownerId) === null,
-            ]
-        );
+        return view('dashboard/owner', array_merge($panelContext, [
+            'ownerFirstName' => $ownerFirstName,
+            'today' => $today,
+            'propertyCounts' => $propertyModel->getOwnerDashboardStatusCounts($ownerId),
+            'ownerProperties' => $propertyModel->findForOwnerDashboard($ownerId),
+            'transferredLastYear' => $settlementModel->transferredSummaryForOwner($ownerId, $today),
+            'pendingTransfers' => $settlementModel->pendingBalance($ownerId),
+            'recentSettlements' => $settlementModel->findRecentForOwner($ownerId),
+            'expiringContracts' => model(ContractModel::class)->findExpiringSoon($ownerId, $today),
+            'expiringContractBaseUrl' => 'propietario/contratos',
+            'isOwnerExpiringView' => true,
+            // HU-35 Scenario 4: remind the owner to load the account where the settlements are transferred.
+            'payoutAccountMissing' => model(OwnerPayoutAccountModel::class)->findForOwner($ownerId) === null,
+        ]));
     }
 
     /** Tenant account statement (HU-15). */
