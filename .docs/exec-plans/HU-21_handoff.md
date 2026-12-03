@@ -12,13 +12,13 @@
 | **Historia de usuario / Issue** | HU-21 — Consulta de liquidaciones y recibos del propietario · [#46](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/46) (P2, 3 pts, riesgo bajo) |
 | **Sprint / Hito** | Examen final |
 | **Rama** | `feature/hu-35-21-datos-cobro-y-liquidaciones-propietario` (base `origin/Sprint-2` en `5e1177b`), junto con HU-35 (#60) y parte de #71 |
-| **Último commit** | Ver el pull request |
-| **Pull Request** | Ver el pull request a `Sprint-2` de la rama |
+| **Último commit** | `29eae6e` |
+| **Pull Request** | [#77](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/77), mergeado en `Sprint-2` el 01/12/2026 |
 | **Fecha de cierre** | 2026-12-01 |
 | **Inicio / Fin** | 2026-12-01 07:05 → 2026-12-01 08:55 (sesión conjunta con HU-35 y #71) |
 | **Tiempo invertido** | Conjunto con HU-35 y #71; ver [`../REGISTRO_DE_TIEMPOS.md`](../REGISTRO_DE_TIEMPOS.md) |
 | **Autor / Agente** | Lautaro Perissé (`LauPerisse`), con Claude Code |
-| **Estado global** | 🟢 Completada (falta la revisión del pull request) |
+| **Estado global** | 🟢 Completada y mergeada en `Sprint-2` (llega a `main` con #71) |
 | **Avance estimado** | 100 % |
 
 **Resumen:** el propietario tiene «Liquidaciones» en su menú (`/propietario/liquidaciones`, PRO-04a). Ve solo las suyas, con período, inmueble, bruto, comisión (importe y porcentaje), neto, estado, fecha de acreditación y número de operación, más lo acreditado, lo pendiente y las comisiones, filtrable por inmueble, período y estado. Las transferidas tienen un recibo imprimible (PRO-04b) que se imprime o se guarda como PDF desde el navegador. Una liquidación ajena se responde como inexistente. Sin cambios de esquema.
@@ -100,7 +100,7 @@ Referencia: [`.docs/historias_de_usuario/HU-21_consulta_liquidaciones_propietari
 
 | Prioridad | Tarea | Archivos previstos |
 |---|---|---|
-| 1 | Revisar y mergear el pull request a `Sprint-2` | — |
+| 1 | Llevar `Sprint-2` a `main` (#71, paso 5) | — |
 | 2 | HU-26 (#51): el panel del propietario puede resumir `summarizeListing(['owner_id' => …])` y `pendingBalance($ownerId)` | Dashboard del propietario |
 
 ---
@@ -109,4 +109,4 @@ Referencia: [`.docs/historias_de_usuario/HU-21_consulta_liquidaciones_propietari
 
 | Fecha | Autor | Duración | Resumen | Commit / PR |
 |---|---|---|---|---|
-| 2026-12-01 | LauPerisse (con Claude Code) | Conjunta con HU-35 y #71 | Listado, filtros, recibo imprimible, menú, pruebas, prueba manual y documentación | Ver el pull request |
+| 2026-12-01 | LauPerisse (con Claude Code) | Conjunta con HU-35 y #71 | Listado, filtros, recibo imprimible, menú, pruebas, prueba manual y documentación | `29eae6e` ([#77](https://github.com/EihtSlowFlow/PS-TP_FINAL/pull/77)) |

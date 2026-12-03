@@ -49,7 +49,7 @@ Del issue #44 al #60 la numeración es regular: **HU-N = #(N+25)**.
 | **HU-28** | Página de Inicio Pública | Público (visitante) | — | Bajo | 3 | **P1 (Alta)** | HU-08 | **Cursada (Sprint 2)** | [#53](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/53) |
 | **HU-29** | Detalle Público de un Inmueble | Público / Inquilino | — | Bajo | 3 | **P1 (Alta)** | HU-08 | **Cursada (Sprint 2)** | [#54](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/54) |
 | **HU-30** | Solicitar el Alquiler de un Inmueble | Inquilino | — | Medio | 5 | **P1 (Alta)** | HU-29 | **Cursada (Sprint 2)** | [#55](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/55) |
-| **HU-31** | Gestionar Solicitudes y Crear el Contrato | Admin / Empleado | — | Medio | 5 ¹ | **P1 (Alta)** | HU-30 | **Cursada (Sprint 2)** | [#56](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/56) |
+| **HU-31** | Gestionar Solicitudes y Crear el Contrato | Admin / Empleado | — | Medio | 5 | **P1 (Alta)** | HU-30 | **Cursada (Sprint 2)** | [#56](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/56) |
 | **HU-32** | Publicar un Inmueble Propio | Propietario | — | Medio | 5 | **P1 (Alta)** | HU-07, HU-08, HU-09 | **Cursada (Sprint 2)** | [#57](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/57) |
 | **HU-33** | Aprobar o Rechazar Inmuebles Publicados | Admin / Empleado | — | Bajo | 3 | **P1 (Alta)** | HU-32 | **Cursada (Sprint 2)** | [#58](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/58) |
 | **HU-34** | Consultar Mis Contratos | Inquilino | — | Bajo | 3 | **P2 (Media)**| HU-10, HU-11, HU-12 | **Cursada (Sprint 2)** | [#59](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/59) |
@@ -67,7 +67,7 @@ Del issue #44 al #60 la numeración es regular: **HU-N = #(N+25)**.
 
 «—» en Valor PO: las historias de la ampliación no pasaron por esa valoración; su prioridad sale del issue.
 
-¹ **HU-31:** el issue #56 y el tablero dicen 5 puntos; el archivo de la historia, 3. Queda por definir en el equipo (#61, «Por definir», punto 2). Si vale 3, la cursada suma 98 y el backlog 146.
+**HU-31** vale 5 puntos, como en el issue #56 y el tablero (antes el archivo de la historia decía 3; se unificó el 02/12/2026, #61, «Por definir», punto 2).
 
 ---
 
@@ -105,7 +105,7 @@ La estimación vigente para presupuesto, facturación y cronograma es la del [An
 | Funcionalidad nueva | SP análisis | Historias | SP backlog |
 | :--- | :---: | :--- | :---: |
 | Portal público (inicio y detalle de un inmueble) | Por definir | HU-28, HU-29 | 6 |
-| Solicitud de alquiler y creación del contrato | Por definir | HU-30, HU-31 | 10 ¹ |
+| Solicitud de alquiler y creación del contrato | Por definir | HU-30, HU-31 | 10 |
 | Publicación de inmuebles por el propietario y aprobación | Por definir | HU-32, HU-33 | 8 |
 | Contratos del inquilino | Por definir | HU-34 | 3 |
 | **Ampliación de la cursada (Sprint 2)** | **Por definir** | HU-28 a HU-34 | **27** |

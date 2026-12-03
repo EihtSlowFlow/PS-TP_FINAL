@@ -9,7 +9,7 @@
 | Campo | Valor |
 |---|---|
 | **Proyecto** | InmoGestión 2026 |
-| **Historia de usuario / Issue** | HU-31 — Gestionar solicitudes de alquiler y crear el contrato · [#56](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/56) (P1, 3 pts) |
+| **Historia de usuario / Issue** | HU-31 — Gestionar solicitudes de alquiler y crear el contrato · [#56](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/56) (P1, 5 pts) |
 | **Sprint / Hito** | Sprint 2 (ampliación detectada el 17/11/2026) |
 | **Rama** | `feature/hu-30-31-solicitudes-alquiler` (base `origin/Sprint-2` en `9106a3c`, conjunta con HU-30) |
 | **Último commit** | Pendiente de commit |

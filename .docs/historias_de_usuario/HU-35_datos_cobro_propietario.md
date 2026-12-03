@@ -87,7 +87,7 @@ Resuelven los puntos «Por definir» del issue:
 - [x] Los datos de cobro no son visibles para inquilinos ni visitantes.
 - [x] La migración cuenta con prueba de integridad.
 - [x] Se prueban los escenarios de aceptación y los casos de error relevantes.
-- [x] Handoff en `.docs/exec-plans/` y tiempo registrado en `.docs/REGISTRO_DE_TIEMPOS.md` (falta el comentario del issue).
+- [x] Handoff en `.docs/exec-plans/` y tiempo registrado en `.docs/REGISTRO_DE_TIEMPOS.md` y en un comentario del issue.
 
 ## Referencias
 
