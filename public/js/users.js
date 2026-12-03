@@ -199,4 +199,77 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Soft-deleted user reactivation confirmation modal (HU-36 Scenario 3)
+    const reactivateModal = document.getElementById('reactivate-user-modal');
+    const reactivateForms = document.querySelectorAll('.js-reactivate-form');
+    if (reactivateModal && reactivateForms.length > 0) {
+        const userNameNode = document.getElementById('reactivate-user-name');
+        const userRoleNode = document.getElementById('reactivate-user-role');
+        const confirmBtn = document.getElementById('reactivate-user-confirm');
+        const cancelBtn = document.getElementById('reactivate-user-cancel');
+        let pendingForm = null;
+        let lastTriggerButton = null;
+
+        const closeReactivateModal = () => {
+            reactivateModal.hidden = true;
+            pendingForm = null;
+            if (lastTriggerButton) {
+                lastTriggerButton.focus();
+                lastTriggerButton = null;
+            }
+        };
+
+        reactivateForms.forEach((form) => {
+            form.addEventListener('submit', (event) => {
+                if (form.dataset.confirmed === '1') {
+                    return;
+                }
+
+                event.preventDefault();
+                pendingForm = form;
+                lastTriggerButton = form.querySelector('button[type="submit"]');
+
+                if (userNameNode) {
+                    userNameNode.textContent = form.dataset.userName || 'seleccionado';
+                }
+                if (userRoleNode) {
+                    userRoleNode.textContent = form.dataset.userRole || 'Usuario';
+                }
+
+                reactivateModal.hidden = false;
+                if (cancelBtn) {
+                    cancelBtn.focus();
+                }
+            });
+        });
+
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', () => {
+                if (!pendingForm) {
+                    return;
+                }
+                const targetForm = pendingForm;
+                targetForm.dataset.confirmed = '1';
+                // The server only reactivates when it receives confirmed=1 (see UserController::reactivate).
+                const confirmedField = targetForm.querySelector('input[name="confirmed"]');
+                if (confirmedField) {
+                    confirmedField.value = '1';
+                }
+                reactivateModal.hidden = true;
+                pendingForm = null;
+                targetForm.submit();
+            });
+        }
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', closeReactivateModal);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !reactivateModal.hidden) {
+                closeReactivateModal();
+            }
+        });
+    }
 });

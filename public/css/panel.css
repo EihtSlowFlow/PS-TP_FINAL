@@ -1173,7 +1173,8 @@ select.form-control {
 
 .table-actions {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    white-space: nowrap;
     align-items: center;
     justify-content: flex-end;
     gap: 0.35rem;
@@ -1203,6 +1204,11 @@ select.form-control {
 .action-icon-btn-danger:hover {
     background: var(--danger-soft);
     color: var(--danger-text);
+}
+
+.action-icon-btn-success:hover {
+    background: var(--success-soft);
+    color: var(--success-text);
 }
 
 .action-icon-btn.is-disabled,
@@ -4327,4 +4333,70 @@ a.contact-value:hover {
 .kpi-value-compact {
     font-size: 1.1rem;
     overflow-wrap: anywhere;
+}
+
+/* =========================================================================
+ * HU-36: Read-only detail stacks, two-column metadata grid and empty card blocks.
+ * Uses only tokens from tokens.css.
+ * ========================================================================= */
+.section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.section-stack > .kpi-grid {
+    margin-bottom: 0;
+}
+
+.kpi-grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.form-banner-heading .page-heading-row + .panel-subtitle {
+    margin-top: 0.5rem;
+}
+
+.section-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 2rem;
+    margin: 0;
+}
+
+.detail-meta-grid .audit-item {
+    border-bottom: 1px solid var(--border-default);
+}
+
+.detail-meta-grid + form {
+    margin-top: 1.25rem;
+}
+
+.table-card-empty {
+    padding: 0 1.5rem 1.5rem;
+}
+
+.audit-card-footer {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-default);
+}
+
+@media (max-width: 768px) {
+    .detail-meta-grid,
+    .kpi-grid-auto {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .table-card-empty {
+        padding: 0 1rem 1rem;
+    }
 }

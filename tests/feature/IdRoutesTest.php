@@ -63,6 +63,8 @@ final class IdRoutesTest extends CIUnitTestCase
                 ['GET', 'admin/usuarios/editar/{id}'],
                 ['POST', 'admin/usuarios/editar/{id}'],
                 ['POST', 'admin/usuarios/baja/{id}'],
+                ['GET', 'admin/usuarios/historial/{id}'],
+                ['POST', 'admin/usuarios/reactivar/{id}'],
             ]],
             'owner' => ['owner', [
                 ['GET', 'propietario/inmuebles/editar/{id}'],

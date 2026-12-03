@@ -6,21 +6,27 @@ use App\Models\UserModel;
 use CodeIgniter\HTTP\RedirectResponse;
 
 /**
- * Administrative user management controller (HU-04, HU-05):
- * listing, searching, filtering, creation, edition, and logical deactivation of system users.
+ * Administrative user management controller (HU-04, HU-05, HU-36):
+ * listing, searching, filtering, creation, edition, logical deactivation, full history, and reactivation of system users.
  */
 class UserController extends BaseController
 {
-    public const USER_CREATED_MESSAGE                = 'El usuario fue creado exitosamente.';
-    public const USER_UPDATED_MESSAGE                = 'Los datos del usuario fueron actualizados exitosamente.';
-    public const USER_DEACTIVATED_MESSAGE            = 'El usuario fue dado de baja exitosamente.';
-    public const USER_NOT_FOUND_MESSAGE              = 'El usuario solicitado no existe.';
-    public const USER_ALREADY_DEACTIVATED_MESSAGE    = 'El usuario seleccionado ya se encuentra dado de baja.';
-    public const SELF_DEACTIVATION_FORBIDDEN_MESSAGE = 'No podés dar de baja tu propio usuario activo.';
-    public const LAST_ADMIN_ROLE_CHANGE_MESSAGE      = 'No se puede quitar el rol de Administrador al único administrador activo del sistema.';
-    public const DUPLICATE_EMAIL_MESSAGE             = 'Ya existe un usuario activo registrado con este correo electrónico.';
-    public const DUPLICATE_DNI_MESSAGE               = 'Ya existe un usuario activo registrado con este DNI.';
-    public const VALIDATION_ERROR_MESSAGE            = 'Revisá los campos marcados antes de guardar el usuario.';
+    public const USER_CREATED_MESSAGE                 = 'El usuario fue creado exitosamente.';
+    public const USER_UPDATED_MESSAGE                 = 'Los datos del usuario fueron actualizados exitosamente.';
+    public const USER_DEACTIVATED_MESSAGE             = 'El usuario fue dado de baja exitosamente.';
+    public const USER_REACTIVATED_MESSAGE             = 'El usuario fue reactivado exitosamente.';
+    public const USER_NOT_FOUND_MESSAGE               = 'El usuario solicitado no existe.';
+    public const USER_ALREADY_DEACTIVATED_MESSAGE     = 'El usuario seleccionado ya se encuentra dado de baja.';
+    public const USER_ALREADY_ACTIVE_MESSAGE          = 'El usuario seleccionado ya se encuentra activo.';
+    public const SELF_DEACTIVATION_FORBIDDEN_MESSAGE  = 'No podés dar de baja tu propio usuario activo.';
+    public const LAST_ADMIN_ROLE_CHANGE_MESSAGE       = 'No se puede quitar el rol de Administrador al único administrador activo del sistema.';
+    public const DUPLICATE_EMAIL_MESSAGE              = 'Ya existe un usuario activo registrado con este correo electrónico.';
+    public const DUPLICATE_DNI_MESSAGE                = 'Ya existe un usuario activo registrado con este DNI.';
+    public const REACTIVATION_DUPLICATE_EMAIL_MESSAGE = 'No se puede reactivar el usuario porque ya existe un usuario activo con el mismo correo electrónico.';
+    public const REACTIVATION_DUPLICATE_DNI_MESSAGE   = 'No se puede reactivar el usuario porque ya existe un usuario activo con el mismo DNI.';
+    public const REACTIVATION_DUPLICATE_BOTH_MESSAGE  = 'No se puede reactivar el usuario porque ya existe un usuario activo con el mismo correo electrónico y el mismo DNI.';
+    public const REACTIVATION_FAILED_MESSAGE          = 'No se pudo reactivar el usuario. Intentá nuevamente.';
+    public const VALIDATION_ERROR_MESSAGE             = 'Revisá los campos marcados antes de guardar el usuario.';
 
     /**
      * Renders the paginated user directory with search, role filter, and soft-deleted toggle (HU-04 Scenarios 3 & 5).
@@ -306,6 +312,145 @@ class UserController extends BaseController
     }
 
     /**
+     * Renders the read-only full operational history of an active or deactivated user (HU-36 Scenarios 1 & 2).
+     */
+    public function history(int $id): RedirectResponse|string
+    {
+        $userModel = model(UserModel::class);
+        $user      = $userModel->findByIdWithRole($id, true);
+
+        if ($user === null) {
+            return redirect()->to('/admin/usuarios')
+                ->with('error', self::USER_NOT_FOUND_MESSAGE);
+        }
+
+        $pages = [
+            'contracts_page'           => max(1, (int) $this->request->getGet('contracts_page')),
+            'installments_page'        => max(1, (int) $this->request->getGet('installments_page')),
+            'payments_page'            => max(1, (int) $this->request->getGet('payments_page')),
+            'properties_page'          => max(1, (int) $this->request->getGet('properties_page')),
+            'requests_page'            => max(1, (int) $this->request->getGet('requests_page')),
+            'resolved_payments_page'   => max(1, (int) $this->request->getGet('resolved_payments_page')),
+            'resolved_requests_page'   => max(1, (int) $this->request->getGet('resolved_requests_page')),
+            'reviewed_properties_page' => max(1, (int) $this->request->getGet('reviewed_properties_page')),
+        ];
+
+        $roleName   = (string) ($user['role_name'] ?? '');
+        $isOperator = in_array($roleName, [UserModel::ROLE_ADMIN, UserModel::ROLE_EMPLOYEE], true);
+
+        $contracts      = $userModel->getUserContractsHistory($id, $pages['contracts_page']);
+        $installments   = $userModel->getUserInstallmentsHistory($id, $pages['installments_page']);
+        $payments       = $userModel->getUserPaymentsHistory($id, $pages['payments_page']);
+        $properties     = $userModel->getUserPropertiesHistory($id, $pages['properties_page']);
+        $rentalRequests = $userModel->getUserRentalRequestsHistory($id, $pages['requests_page']);
+
+        $emptyPage = [
+            'items'       => [],
+            'total'       => 0,
+            'perPage'     => UserModel::HISTORY_PER_PAGE,
+            'currentPage' => 1,
+            'totalPages'  => 1,
+            'from'        => 0,
+            'to'          => 0,
+        ];
+
+        $resolvedPayments   = $isOperator ? $userModel->getOperatorResolvedPaymentsHistory($id, $pages['resolved_payments_page']) : $emptyPage;
+        $resolvedRequests   = $isOperator ? $userModel->getOperatorResolvedRequestsHistory($id, $pages['resolved_requests_page']) : $emptyPage;
+        $reviewedProperties = $isOperator ? $userModel->getOperatorReviewedPropertiesHistory($id, $pages['reviewed_properties_page']) : $emptyPage;
+
+        $fullName = trim(((string) ($user['first_name'] ?? '')) . ' ' . ((string) ($user['last_name'] ?? '')));
+
+        return view('admin/users/history', array_merge($this->panelContext(
+            pageTitle: 'Historial de usuario',
+            breadcrumb: 'Usuarios / Historial',
+            activeMenu: 'usuarios'
+        ), [
+            'user'               => $user,
+            'targetFullName'     => $fullName,
+            'targetRoleLabel'    => UserModel::labelForRole($roleName),
+            'isOperator'         => $isOperator,
+            'showProperties'     => $roleName === UserModel::ROLE_OWNER || $properties['total'] > 0,
+            'showRentalRequests' => $roleName === UserModel::ROLE_TENANT || $rentalRequests['total'] > 0,
+            'showContracts'      => ! $isOperator || $contracts['total'] > 0,
+            'showInstallments'   => ! $isOperator || $installments['total'] > 0,
+            'showPayments'       => ! $isOperator || $payments['total'] > 0,
+            'showOperatorBlocks' => $isOperator,
+            'contracts'          => $contracts,
+            'installments'       => $installments,
+            'payments'           => $payments,
+            'properties'         => $properties,
+            'rentalRequests'     => $rentalRequests,
+            'resolvedPayments'   => $resolvedPayments,
+            'resolvedRequests'   => $resolvedRequests,
+            'reviewedProperties' => $reviewedProperties,
+            'currentPages'       => [
+                'contracts_page'           => $contracts['currentPage'],
+                'installments_page'        => $installments['currentPage'],
+                'payments_page'            => $payments['currentPage'],
+                'properties_page'          => $properties['currentPage'],
+                'requests_page'            => $rentalRequests['currentPage'],
+                'resolved_payments_page'   => $resolvedPayments['currentPage'],
+                'resolved_requests_page'   => $resolvedRequests['currentPage'],
+                'reviewed_properties_page' => $reviewedProperties['currentPage'],
+            ],
+        ]));
+    }
+
+    /**
+     * Reactivates a soft-deleted user by clearing `deleted_at`, keeping their existing record and password (HU-36 Scenarios 3 & 4).
+     *
+     * Like {@see deactivate()}, requires `confirmed=1` to perform the write; without it (e.g. JavaScript disabled),
+     * renders a server-side confirmation screen (`reactivate_confirm.php`).
+     */
+    public function reactivate(int $id): RedirectResponse|string
+    {
+        $userModel = model(UserModel::class);
+        $existing  = $userModel->findByIdWithRole($id, true);
+
+        if ($existing === null) {
+            return redirect()->to('/admin/usuarios')
+                ->with('error', self::USER_NOT_FOUND_MESSAGE);
+        }
+
+        $returnTo = $this->normalizeReturnTarget((string) $this->request->getPost('return_to'));
+
+        if ($existing['deleted_at'] === null) {
+            return redirect()->to($this->resolveReactivationRedirect($id, $returnTo, isError: true))
+                ->with('error', self::USER_ALREADY_ACTIVE_MESSAGE);
+        }
+
+        if ((string) $this->request->getPost('confirmed') !== '1') {
+            return view('admin/users/reactivate_confirm', array_merge($this->panelContext(
+                pageTitle: 'Confirmar reactivación de usuario',
+                breadcrumb: 'Usuarios / Reactivar',
+                activeMenu: 'usuarios'
+            ), [
+                'user'            => $existing,
+                'targetRoleLabel' => UserModel::labelForRole((string) ($existing['role_name'] ?? '')),
+                'returnTo'        => $returnTo,
+                'cancelUrl'       => $this->resolveReactivationRedirect($id, $returnTo, isError: true),
+            ]));
+        }
+
+        $result = $userModel->reactivateUser($id);
+
+        if (! $result['ok']) {
+            $message = match ($result['error']) {
+                UserModel::ERROR_CONFLICT       => $this->buildReactivationConflictMessage($result['conflicts']),
+                UserModel::ERROR_ALREADY_ACTIVE => self::USER_ALREADY_ACTIVE_MESSAGE,
+                UserModel::ERROR_NOT_FOUND      => self::USER_NOT_FOUND_MESSAGE,
+                default                         => self::REACTIVATION_FAILED_MESSAGE,
+            };
+
+            return redirect()->to($this->resolveReactivationRedirect($id, $returnTo, isError: true))
+                ->with('error', $message);
+        }
+
+        return redirect()->to($this->resolveReactivationRedirect($id, $returnTo, isError: false))
+            ->with('success', self::USER_REACTIVATED_MESSAGE);
+    }
+
+    /**
      * Collects and normalizes user form fields from the POST request.
      *
      * @return array{
@@ -480,5 +625,50 @@ class UserController extends BaseController
         }
 
         return [];
+    }
+
+    /**
+     * Restricts post-reactivation redirect tokens to a fixed allowlist so open redirects are impossible.
+     */
+    private function normalizeReturnTarget(string $rawTarget): string
+    {
+        return match (trim($rawTarget)) {
+            'index', 'edit', 'history' => trim($rawTarget),
+            default                    => 'history',
+        };
+    }
+
+    private function resolveReactivationRedirect(int $userId, string $returnTo, bool $isError): string
+    {
+        return match ($returnTo) {
+            'index' => $isError ? '/admin/usuarios?include_deleted=1' : '/admin/usuarios',
+            'edit'  => '/admin/usuarios/editar/' . $userId,
+            default => '/admin/usuarios/historial/' . $userId,
+        };
+    }
+
+    /**
+     * Builds the user-facing conflict message indicating which unique field(s) are already in use by an active user.
+     *
+     * @param list<string> $conflicts
+     */
+    private function buildReactivationConflictMessage(array $conflicts): string
+    {
+        $hasEmail = in_array('email', $conflicts, true);
+        $hasDni   = in_array('document_number', $conflicts, true);
+
+        if ($hasEmail && $hasDni) {
+            return self::REACTIVATION_DUPLICATE_BOTH_MESSAGE;
+        }
+
+        if ($hasEmail) {
+            return self::REACTIVATION_DUPLICATE_EMAIL_MESSAGE;
+        }
+
+        if ($hasDni) {
+            return self::REACTIVATION_DUPLICATE_DNI_MESSAGE;
+        }
+
+        return self::REACTIVATION_DUPLICATE_BOTH_MESSAGE;
     }
 }
