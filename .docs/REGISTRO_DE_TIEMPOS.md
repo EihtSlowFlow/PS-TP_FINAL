@@ -1,6 +1,6 @@
 # Registro de tiempos por issue — InmoGestión 2026
 
-> Última actualización: 02/12/2026. Acá queda asentado cuánto se tardó en hacer cada issue. Es el complemento de los handoffs ([`exec-plans/`](exec-plans/)): el handoff cuenta **qué** se hizo y este registro **cuánto tiempo** llevó.
+> Última actualización: 03/12/2026. Acá queda asentado cuánto se tardó en hacer cada issue. Es el complemento de los handoffs ([`exec-plans/`](exec-plans/)): el handoff cuenta **qué** se hizo y este registro **cuánto tiempo** llevó.
 >
 > Alcance: tiempo de desarrollo de una persona trabajando con asistencia de IA, desde que se pide el issue hasta su commit. No incluye reuniones, la lectura previa de otros integrantes ni la revisión del pull request.
 
@@ -53,7 +53,8 @@
 | [#51](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/51) | HU-26 | Panel resumen del propietario | joaquincorbalan (Copilot SDK en VS Code) | 3 | 01/12 15:54 | 01/12 16:03 | **9 min** | 9 min | Medido (horarios informados por el usuario; sin pausas reportadas) |
 | — | HU-27 | Reportes de recaudación y morosidad | joaquincorbalan (Copilot SDK en VS Code) | 5 | 01/12 16:34 | 01/12 17:21 | **37 min** | 47 min | Medido (horarios informados por el usuario; pausa de 10 min descontada) |
 | [#61](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/61) (bloques C y D) | — | Documentación de la ampliación del 17/11: `README.md` de historias con HU-28 a HU-35 y sus issues, contraste de HU-19 a HU-27 con #44 a #52, tarjetas CRC, glosario y mapa de pantallas. El issue es de los tres, por bloques | LauPerisse (con Claude Code) | — | 02/12 10:31 | 02/12 10:40 | **9 min** | 9 min | Medido (sin pausas de más de 10 min) |
-| **Total registrado** | | | | **152** | | | **23 h 59 min** | **27 h 24 min** | |
+| [#69](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/69) | HU-36 | Historial completo y reactivación de usuarios | EihtSlowFlow (con Antigravity) | 5 | 03/12 09:42 | 03/12 10:49 | **1 h 07 min** | 1 h 07 min | Medido (sin pausas de más de 10 min; incluye testeo visual en Chrome y ajustes de pulido) |
+| **Total registrado** | | | | **157** | | | **25 h 06 min** | **28 h 31 min** | |
 
 Sin registro de tiempo (los hizo otro integrante; que cada responsable complete su fila con el método de la [sección 3](#3-cómo-registrar-el-tiempo-de-cada-issue-de-ahora-en-adelante)):
 

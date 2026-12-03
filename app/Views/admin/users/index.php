@@ -259,6 +259,19 @@ $this->extend('layouts/panel');
                                         <td class="text-right">
                                             <div class="table-actions">
                                                 <a
+                                                    href="<?= esc(site_url('admin/usuarios/historial/' . $itemId)) ?>"
+                                                    class="action-icon-btn"
+                                                    title="Ver historial de <?= esc($fullName) ?>"
+                                                    aria-label="Ver historial de <?= esc($fullName) ?>"
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <circle cx="12" cy="12" r="10"/>
+                                                        <polyline points="12 6 12 12 16 14"/>
+                                                    </svg>
+                                                    <span class="sr-only">Historial</span>
+                                                </a>
+
+                                                <a
                                                     href="<?= esc(site_url('admin/usuarios/editar/' . $itemId)) ?>"
                                                     class="action-icon-btn"
                                                     title="Editar usuario <?= esc($fullName) ?>"
@@ -309,6 +322,32 @@ $this->extend('layouts/panel');
                                                                 <line x1="23" y1="8" x2="18" y2="13"/>
                                                             </svg>
                                                             <span class="sr-only">Dar de baja</span>
+                                                        </button>
+                                                    </form>
+                                                <?php elseif ($isDeleted): ?>
+                                                    <form
+                                                        action="<?= esc(site_url('admin/usuarios/reactivar/' . $itemId)) ?>"
+                                                        method="post"
+                                                        class="inline-action-form js-reactivate-form"
+                                                        data-user-name="<?= esc($fullName) ?>"
+                                                        data-user-role="<?= esc($itemRoleText) ?>"
+                                                    >
+                                                        <?= csrf_field() ?>
+                                                        <?php /* "0" = ask for confirmation on the server; users.js sets "1" once the modal is accepted. */ ?>
+                                                        <input type="hidden" name="confirmed" value="0">
+                                                        <input type="hidden" name="return_to" value="index">
+                                                        <button
+                                                            type="submit"
+                                                            class="action-icon-btn action-icon-btn-success"
+                                                            title="Reactivar a <?= esc($fullName) ?>"
+                                                            aria-label="Reactivar a <?= esc($fullName) ?>"
+                                                        >
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                                                <circle cx="8.5" cy="7" r="4"/>
+                                                                <polyline points="17 11 19 13 23 9"/>
+                                                            </svg>
+                                                            <span class="sr-only">Reactivar</span>
                                                         </button>
                                                     </form>
                                                 <?php endif; ?>
@@ -372,6 +411,21 @@ $this->extend('layouts/panel');
             <div class="confirm-modal-actions">
                 <button type="button" class="btn btn-secondary" id="deactivate-user-cancel">Cancelar</button>
                 <button type="button" class="btn btn-danger" id="deactivate-user-confirm">Confirmar baja</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirm-modal" id="reactivate-user-modal" role="alertdialog" aria-modal="true" aria-labelledby="reactivate-user-title" aria-describedby="reactivate-user-desc" hidden>
+        <div class="confirm-modal-dialog">
+            <h2 class="confirm-modal-title" id="reactivate-user-title">¿Confirmás la reactivación del usuario?</h2>
+            <p class="confirm-modal-text" id="reactivate-user-desc">
+                El usuario <strong id="reactivate-user-name">seleccionado</strong> (<span id="reactivate-user-role">Usuario</span>)
+                volverá a estado activo: podrá iniciar sesión nuevamente con su contraseña anterior y ser seleccionado
+                en operaciones del sistema, conservando todo su historial.
+            </p>
+            <div class="confirm-modal-actions">
+                <button type="button" class="btn btn-secondary" id="reactivate-user-cancel">Cancelar</button>
+                <button type="button" class="btn btn-success" id="reactivate-user-confirm">Confirmar reactivación</button>
             </div>
         </div>
     </div>

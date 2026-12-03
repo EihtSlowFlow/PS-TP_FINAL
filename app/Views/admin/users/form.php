@@ -57,6 +57,14 @@ $this->extend('layouts/panel');
                             <span class="badge-pill badge-status-active">Activo</span>
                         <?php endif; ?>
 
+                        <a href="<?= esc(site_url('admin/usuarios/historial/' . $targetUserId)) ?>" class="btn btn-secondary btn-sm" id="btn-user-history">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Ver historial</span>
+                        </a>
+
                         <?php if (! $isDeleted && ! $isSelfEdit): ?>
                             <form
                                 action="<?= esc(site_url('admin/usuarios/baja/' . $targetUserId)) ?>"
@@ -76,6 +84,27 @@ $this->extend('layouts/panel');
                                         <line x1="23" y1="8" x2="18" y2="13"/>
                                     </svg>
                                     <span>Dar de baja usuario</span>
+                                </button>
+                            </form>
+                        <?php elseif ($isDeleted): ?>
+                            <form
+                                action="<?= esc(site_url('admin/usuarios/reactivar/' . $targetUserId)) ?>"
+                                method="post"
+                                class="inline-action-form js-reactivate-form"
+                                data-user-name="<?= esc($targetFullName) ?>"
+                                data-user-role="<?= esc($roleLabels[(string) ($user['role_name'] ?? '')] ?? 'Usuario') ?>"
+                            >
+                                <?= csrf_field() ?>
+                                <?php /* "0" = ask for confirmation on the server; users.js sets "1" once the modal is accepted. */ ?>
+                                <input type="hidden" name="confirmed" value="0">
+                                <input type="hidden" name="return_to" value="edit">
+                                <button type="submit" class="btn btn-success btn-sm" id="btn-reactivate-user">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="8.5" cy="7" r="4"/>
+                                        <polyline points="17 11 19 13 23 9"/>
+                                    </svg>
+                                    <span>Reactivar usuario</span>
                                 </button>
                             </form>
                         <?php endif; ?>
@@ -419,6 +448,12 @@ $this->extend('layouts/panel');
                                         <?php endif; ?>
                                     </div>
                                 <?php endif; ?>
+
+                                <div class="audit-card-footer">
+                                    <a href="<?= esc(site_url('admin/usuarios/historial/' . $targetUserId)) ?>" class="link-button">
+                                        Ver historial completo
+                                    </a>
+                                </div>
                             </section>
                         <?php endif; ?>
                     </aside>
@@ -456,6 +491,23 @@ $this->extend('layouts/panel');
                 <div class="confirm-modal-actions">
                     <button type="button" class="btn btn-secondary" id="deactivate-user-cancel">Cancelar</button>
                     <button type="button" class="btn btn-danger" id="deactivate-user-confirm">Confirmar baja</button>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($isEdit && $isDeleted): ?>
+        <div class="confirm-modal" id="reactivate-user-modal" role="alertdialog" aria-modal="true" aria-labelledby="reactivate-user-title" aria-describedby="reactivate-user-desc" hidden>
+            <div class="confirm-modal-dialog">
+                <h2 class="confirm-modal-title" id="reactivate-user-title">¿Confirmás la reactivación del usuario?</h2>
+                <p class="confirm-modal-text" id="reactivate-user-desc">
+                    El usuario <strong id="reactivate-user-name"><?= esc($targetFullName) ?></strong> (<span id="reactivate-user-role"><?= esc($roleLabels[(string) ($user['role_name'] ?? '')] ?? 'Usuario') ?></span>)
+                    volverá a estado activo: podrá iniciar sesión nuevamente con su contraseña anterior y ser seleccionado
+                    en operaciones del sistema, conservando todo su historial.
+                </p>
+                <div class="confirm-modal-actions">
+                    <button type="button" class="btn btn-secondary" id="reactivate-user-cancel">Cancelar</button>
+                    <button type="button" class="btn btn-success" id="reactivate-user-confirm">Confirmar reactivación</button>
                 </div>
             </div>
         </div>

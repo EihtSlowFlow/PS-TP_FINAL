@@ -63,6 +63,7 @@ Del issue #44 al #60 la numeración es regular: **HU-N = #(N+25)**.
 | **HU-26** | Panel de Control del Propietario | Propietario | 4 | Medio | 3 | **P3 (Baja)** | HU-08, HU-21 | **Final** | [#51](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/51) |
 | **HU-27** | Reportes de Recaudación y Morosidad | Administrador | 4 | Medio | 5 | **P3 (Baja)** | HU-25 | **Final** | [#52](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/52) |
 | **HU-35** | Datos de Cobro del Propietario | Propietario / Admin | — | Bajo | 2 | **P2 (Media)**| HU-06, HU-20 | **Final** | [#60](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/60) |
+| **HU-36** | Historial Completo y Reactivación de Usuarios | Administrador | — | Medio | 5 | **P1 (Alta)** | HU-04, HU-05 | **Final** | [#69](https://github.com/EihtSlowFlow/PS-TP_FINAL/issues/69) |
 
 «—» en Valor PO: las historias de la ampliación no pasaron por esa valoración; su prioridad sale del issue.
 
@@ -74,8 +75,8 @@ Del issue #44 al #60 la numeración es regular: **HU-N = #(N+25)**.
 * **Alcance Cursada (Regularización):** 100 Story Points (26 Historias de Usuario).
   * **Sprint 1:** 45 SP (HU-01 a HU-12 y HU-03b).
   * **Sprint 2:** 55 SP (HU-13 a HU-18, 28 SP, más la ampliación HU-28 a HU-34, 27 SP).
-* **Alcance Examen Final:** 43 Story Points (10 Historias de Usuario: HU-19 a HU-27 y HU-35 - Liquidaciones, Notificaciones, Dashboards, Reportes y Datos de cobro).
-* **Esfuerzo Total del Backlog:** 143 Story Points (36 Historias de Usuario).
+* **Alcance Examen Final:** 48 Story Points (11 Historias de Usuario: HU-19 a HU-27, HU-35 y HU-36 - Liquidaciones, Notificaciones, Dashboards, Reportes, Datos de cobro e Historial y reactivación de usuarios).
+* **Esfuerzo Total del Backlog:** 148 Story Points (37 Historias de Usuario).
 
 ### 🔗 Relación con la estimación del Análisis de Requerimientos
 
@@ -109,14 +110,15 @@ La estimación vigente para presupuesto, facturación y cronograma es la del [An
 | Contratos del inquilino | Por definir | HU-34 | 3 |
 | **Ampliación de la cursada (Sprint 2)** | **Por definir** | HU-28 a HU-34 | **27** |
 | Datos de cobro del propietario (Fase 2) | Por definir | HU-35 | 2 |
+| Historial completo y reactivación de usuarios (Fase 2) | Por definir | HU-36 | 5 |
 
-Con la ampliación, la cursada suma 73 + 27 = **100** SP de backlog y el final 41 + 2 = **43**.
+Con la ampliación, la cursada suma 73 + 27 = **100** SP de backlog y el final 41 + 2 + 5 = **48**.
 
 ---
 
 ### 📑 Documentos de Detalle por Historia
 * **Seguridad y autenticación:** [HU-01](HU-01_iniciar_sesion_control_acceso.md) · [HU-02](HU-02_registro_clientes_externos.md) · [HU-03](HU-03_cierre_sesion.md) · [HU-03b](HU-03b_restablecer_contrasena.md)
-* **Usuarios:** [HU-04](HU-04_gestion_usuarios.md) · [HU-05](HU-05_baja_logica_usuario.md) · [HU-06](HU-06_gestion_perfil_propio.md)
+* **Usuarios:** [HU-04](HU-04_gestion_usuarios.md) · [HU-05](HU-05_baja_logica_usuario.md) · [HU-06](HU-06_gestion_perfil_propio.md) · [HU-36](HU-36_historial_reactivacion_usuarios.md)
 * **Inmuebles:** [HU-07](HU-07_alta_edicion_inmueble.md) · [HU-08](HU-08_catalogo_filtros_inmuebles.md) · [HU-09](HU-09_baja_logica_inmueble.md)
 * **Contratos:** [HU-10](HU-10_alta_contrato_alquiler.md) · [HU-11](HU-11_consulta_contratos.md) · [HU-12](HU-12_rescision_finalizacion_contrato.md)
 * **Cuotas y mora:** [HU-13](HU-13_emision_masiva_cuotas.md) · [HU-14](HU-14_calculo_recargo_mora.md) · [HU-15](HU-15_estado_cuenta_inquilino.md)

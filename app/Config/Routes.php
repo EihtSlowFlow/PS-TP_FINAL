@@ -85,7 +85,7 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin,employee']], static fu
     $routes->post('pagos/(:num)/rechazo', 'PaymentController::reject/$1');
 });
 
-// Exclusive Administrator routes: User management and logical deactivation (HU-04, HU-05)
+// Exclusive Administrator routes: User management, logical deactivation, full history and reactivation (HU-04, HU-05, HU-36)
 $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function (RouteCollection $routes): void {
     $routes->get('usuarios', 'UserController::index');
     $routes->get('usuarios/nuevo', 'UserController::create');
@@ -93,6 +93,8 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function (R
     $routes->get('usuarios/editar/(:id)', 'UserController::edit/$1');
     $routes->post('usuarios/editar/(:id)', 'UserController::update/$1');
     $routes->post('usuarios/baja/(:id)', 'UserController::deactivate/$1');
+    $routes->get('usuarios/historial/(:id)', 'UserController::history/$1');
+    $routes->post('usuarios/reactivar/(:id)', 'UserController::reactivate/$1');
 
     // Owner settlements: collected installments minus the agreed commission (HU-19). Administrator only, because they
     // move money and the employee's permissions are still to be defined (analysis, section 3).
