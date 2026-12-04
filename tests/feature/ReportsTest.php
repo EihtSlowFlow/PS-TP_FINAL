@@ -211,6 +211,8 @@ final class ReportsTest extends CIUnitTestCase
             'method' => $method,
             'reference_number' => $reference,
             'status' => $status,
+            // chk_payments_rejection_reason: a rejected payment always carries its reason.
+            'rejection_reason' => $status === PaymentModel::STATUS_REJECTED ? 'Comprobante ilegible.' : null,
             'resolved_by' => $resolved ? $adminId : null,
             'resolved_at' => $resolved ? '2026-12-01 10:00:00' : null,
             'created_at' => '2026-12-01 10:00:00',

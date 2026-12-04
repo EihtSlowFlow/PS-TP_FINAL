@@ -39,8 +39,9 @@ final class W3CMarkupCaptureTest extends CIUnitTestCase
         Time::setTestNow('2026-12-01 10:00:00');
 
         $this->captureDirectory = (string) getenv('W3C_CAPTURE_DIR');
+        // Opt-in harness: it only runs when W3C_CAPTURE_DIR is set, so the regular suite stays green without it.
         if ($this->captureDirectory === '') {
-            throw new RuntimeException('W3C_CAPTURE_DIR must point to a temporary output directory.');
+            $this->markTestSkipped('Set W3C_CAPTURE_DIR to a temporary output directory to capture pages for the W3C checker.');
         }
     }
 

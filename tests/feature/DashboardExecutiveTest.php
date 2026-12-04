@@ -47,7 +47,7 @@ final class DashboardExecutiveTest extends CIUnitTestCase
         $page->assertSeeElement('#kpi-collected');
         $page->assertSeeElement('#kpi-morosity');
         $page->assertSeeElement('#kpi-pending-settlement');
-        $page->assertSee('0%', false);
+        $page->assertSee('0%', '#kpi-occupation');
         $page->assertSee('$ 0');
         $page->assertSeeElement('#collection-history');
         $page->assertSee('Sin pagos pendientes', '#system-alerts');
@@ -120,7 +120,9 @@ final class DashboardExecutiveTest extends CIUnitTestCase
         $page->assertSee('$ 57.000', '#collection-history');
         $page->assertDontSee('$ 99.000', '#collection-history');
         $page->assertSee('1 pago', '#system-alerts');
-        $page->assertSee('admin/pagos/' . $pendingPaymentId, '#system-alerts');
+        // The link lives in an href attribute, which a scoped assertSee() (text content only) cannot reach.
+        $page->assertSee('Revisar', '#system-alerts');
+        $page->assertSee('href="' . site_url('admin/pagos/' . $pendingPaymentId) . '"');
         $page->assertSee('Inquilinos en mora', '#overdue-tenants');
         $page->assertSee('3 días', '#overdue-tenants');
         $page->assertSee('$ 101.500', '#overdue-tenants');
@@ -142,9 +144,9 @@ final class DashboardExecutiveTest extends CIUnitTestCase
         }
 
         $employeeSession = $this->sessionOf($this->makeUser('employee'), 'employee');
-        $this->withSession($employeeSession)->get('admin/dashboard')
-            ->assertStatus(200)
-            ->assertSeeElement('#executive-kpis');
+        $employeePage = $this->withSession($employeeSession)->get('admin/dashboard');
+        $employeePage->assertStatus(200);
+        $employeePage->assertSeeElement('#executive-kpis');
     }
 
     private function makeContract(int $propertyId, int $tenantId, int $ownerId, string $lateFeePercentage): int

@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\InstallmentModel;
 use App\Models\PaymentModel;
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use DateTimeImmutable;
 use Dompdf\Dompdf;
@@ -15,6 +16,8 @@ use RuntimeException;
  */
 class ReportController extends BaseController
 {
+    public const PDF_UNAVAILABLE_MESSAGE = 'La descarga en PDF no está disponible en este servidor. Podés usar «Imprimir» o exportar a CSV.';
+
     /**
      * Delinquency report with filters and print-friendly output.
      */
@@ -140,6 +143,10 @@ class ReportController extends BaseController
             return $this->invalidFilterResponse($data['filterError']);
         }
 
+        if (! $this->pdfEngineAvailable()) {
+            return $this->pdfUnavailableResponse('admin/reportes/morosidad', $data['filters']);
+        }
+
         return $this->pdfResponse('reporte-morosidad.pdf', view('admin/reports/pdf', array_merge(
             $data,
             [
@@ -157,6 +164,10 @@ class ReportController extends BaseController
         $data = $this->collectionsReportData();
         if ($data['filterError'] !== null) {
             return $this->invalidFilterResponse($data['filterError']);
+        }
+
+        if (! $this->pdfEngineAvailable()) {
+            return $this->pdfUnavailableResponse('admin/reportes/recaudacion', $data['filters']);
         }
 
         return $this->pdfResponse('reporte-recaudacion.pdf', view('admin/reports/pdf', array_merge(
@@ -371,6 +382,29 @@ class ReportController extends BaseController
             ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
             ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setBody("\xEF\xBB\xBF" . $contents);
+    }
+
+    /**
+     * Dompdf comes from Composer (`vendor/`). Without it the PDF export must not end in an HTTP 500.
+     */
+    private function pdfEngineAvailable(): bool
+    {
+        return class_exists(Dompdf::class);
+    }
+
+    /**
+     * Sends the user back to the same filtered report with an explanation, and logs the missing dependency.
+     *
+     * @param array<string, string> $filters
+     */
+    private function pdfUnavailableResponse(string $reportPath, array $filters): RedirectResponse
+    {
+        log_message('error', 'PDF export unavailable: dompdf/dompdf is not installed. Run "composer install".');
+
+        $query = http_build_query(array_filter($filters, static fn (string $value): bool => $value !== ''));
+
+        return redirect()->to(site_url($reportPath) . ($query !== '' ? '?' . $query : ''))
+            ->with('error', self::PDF_UNAVAILABLE_MESSAGE);
     }
 
     private function pdfResponse(string $filename, string $html): ResponseInterface

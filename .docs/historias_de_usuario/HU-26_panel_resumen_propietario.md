@@ -66,4 +66,4 @@ Además, muestra el monto de sus liquidaciones pendientes de transferencia.
 - [x] Se muestra el total acreditado en el último año y el monto pendiente de transferencia.
 - [x] Se muestran las alertas de contratos por vencer.
 - [x] El propietario solo accede a sus propios datos.
-- [ ] Se prueban los escenarios de aceptación y los casos de error relevantes.
+- [x] Se prueban los escenarios de aceptación y los casos de error relevantes (`OwnerDashboardTest` y `ContractExpiringAlertTest`, 04/12/2026).
