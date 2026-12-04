@@ -49,7 +49,7 @@ para evaluar de un vistazo la ocupación, la cobranza, la morosidad y las obliga
 
 - El dashboard ejecutivo está en `/admin/dashboard` y lo pueden consultar el Administrador y el Empleado. El Propietario y el Inquilino no tienen acceso.
 - Las cuatro tarjetas muestran datos persistidos del mes y del estado actual; los casos sin registros devuelven cero.
-- El prototipo incluye además un gráfico histórico y una tabla de inquilinos en mora. No se incluyen en esta historia porque no forman parte de sus criterios de aceptación; se difieren para una ampliación con sus reglas y consultas verificadas.
+- Como en el prototipo, el panel incluye además el historial de recaudación de los últimos seis meses, las alertas de pagos pendientes de revisión y la tabla de las cinco cuotas vencidas más antiguas, con enlace a su detalle.
 - Referencia visual: `.docs/prototipos_pantallas/dashboard_ejecutivo_inmogesti_n_2026/code.html` y el prompt ADM-01 de `PROMPTS_STITCH_PROTOTIPOS.md`. Se reutilizan las tarjetas KPI existentes y los tokens del diseño vigente, no los datos de muestra del prototipo.
 
 ## Definition of Done
@@ -58,4 +58,4 @@ para evaluar de un vistazo la ocupación, la cobranza, la morosidad y las obliga
 - [x] Los casos sin datos se manejan sin errores.
 - [x] Solo el Administrador y el Empleado pueden acceder.
 - [x] Se incorporan el historial de recaudación, las alertas y el detalle de cuotas vencidas con enlaces funcionales.
-- [ ] Ejecutar las pruebas automatizadas y completar la validación visual.
+- [x] Se ejecutan las pruebas automatizadas y se completa la validación visual (04/12/2026, ver el [handoff](../exec-plans/HU-25_handoff.md)).

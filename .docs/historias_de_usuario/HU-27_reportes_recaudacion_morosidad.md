@@ -49,11 +49,12 @@ para respaldar auditorías, balances contables y el control operativo.
 - Solo el Administrador y el Empleado pueden generar reportes.
 - Los reportes reflejan los datos vigentes al momento de la consulta.
 - Los importes de recargo coinciden con el cálculo de mora del sistema.
+- La descarga en PDF usa `dompdf/dompdf` (Composer). Si no está instalado, el botón vuelve al reporte con un aviso; imprimir y exportar a CSV siguen disponibles.
 
 ## Definition of Done
 
-- [ ] El Administrador y el Empleado pueden generar reportes de morosidad y recaudación con filtros.
-- [ ] El reporte puede imprimirse o exportarse correctamente.
-- [ ] Se manejan los casos sin resultados y filtros inválidos.
-- [ ] Se verifican los permisos de acceso.
-- [ ] Se prueban los escenarios de aceptación y los casos de error relevantes.
+- [x] El Administrador y el Empleado pueden generar reportes de morosidad y recaudación con filtros.
+- [x] El reporte puede imprimirse o exportarse correctamente.
+- [x] Se manejan los casos sin resultados y filtros inválidos.
+- [x] Se verifican los permisos de acceso.
+- [x] Se prueban los escenarios de aceptación y los casos de error relevantes (`ReportsTest`, 04/12/2026; ver el [handoff](../exec-plans/HU-27_handoff.md)).
